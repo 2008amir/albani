@@ -1,5 +1,5 @@
 export const ID_PHOTO_WIDTH = 70;
-export const ID_QR_SIZE = ID_PHOTO_WIDTH * 0.7;
+export const ID_QR_SIZE = ID_PHOTO_WIDTH * 0.7 * 1.2;
 
 export function studentQrUrl(origin: string, regNo: string) {
   return new URL(`/qr/${encodeURIComponent(regNo.trim().toUpperCase())}`, origin).href;

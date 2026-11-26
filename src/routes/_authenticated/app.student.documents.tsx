@@ -96,26 +96,34 @@ function IdCardTab({ st, form }: { st: any; form: any }) {
               <div style={{ color: "#fff" }} className="min-w-0 leading-tight"><p className="text-[13px] font-bold">{SCHOOL_NAME}</p><p dir="rtl" lang="ar" style={{ color: gold }} className="font-arabic text-[8px]">{SCHOOL_NAME_AR}</p></div>
             </div>
             <div style={{ background: gold, height: 3 }} />
-            <div className="flex gap-3 px-3 pt-3">
-              <div style={{ width: ID_PHOTO_WIDTH, height: 78, background: "var(--muted)", border: `2px solid ${gold}`, color: ink }} className="grid shrink-0 place-items-center rounded-md text-[26px] font-bold">{initials}</div>
+            <div className="flex h-[141px] items-center gap-3 px-3">
+              <div className="flex shrink-0 flex-col items-start gap-1">
+                <div style={{ width: ID_PHOTO_WIDTH, height: 70, background: "var(--muted)", border: `2px solid ${gold}`, color: ink }} className="grid shrink-0 place-items-center rounded-md text-[26px] font-bold">{initials}</div>
+                {qrUrl && <QRCodeSVG value={qrUrl} size={ID_QR_SIZE} level="L" marginSize={4} title={`Student details for ${st.reg_no}`} className="shrink-0" />}
+              </div>
               <div className="min-w-0 space-y-1 leading-tight" style={{ color: "#111" }}>
                 <p style={{ color: ink }} className="text-[13px] font-bold">{name}</p>
                 <Row k="Reg. no." v={st.reg_no} /><Row k="Department" v={deptLabel(st.department)} /><Row k="Class" v={st.academic_years?.name ?? "—"} /><Row k="Enrolled" v={fmtDate(st.enrolled_at)} />
               </div>
             </div>
-            {qrUrl && <QRCodeSVG value={qrUrl} size={ID_QR_SIZE} level="L" marginSize={4} title={`Student details for ${st.reg_no}`} className="absolute bottom-[22px] left-[22.5px]" />}
             <div style={{ background: ink, color: "#fff" }} className="absolute inset-x-0 bottom-0 py-1 text-center text-[8px] font-semibold tracking-[0.3em]">STUDENT IDENTITY CARD</div>
           </div>
         </Scaled></div>
         <div><p className="mb-2 text-sm font-semibold">Back</p><Scaled w={CARD_W} h={CARD_H}>
-          <div ref={back} style={{ width: CARD_W, height: CARD_H, background: paper, fontFamily: "Georgia, serif", color: "#111" }} className="relative overflow-hidden rounded-[10px] p-3 text-[9px] leading-snug">
+          <div ref={back} style={{ width: CARD_W, height: CARD_H, background: paper, fontFamily: "Georgia, serif", color: "#111" }} className="relative flex flex-col justify-center overflow-hidden rounded-[10px] p-3 text-[9px] leading-snug">
             <p style={{ color: ink }} className="text-[11px] font-bold">Parent / guardian</p>
             <Row k="Name" v={form?.guardian_name ?? "—"} /><Row k="Phone" v={form?.guardian_phone ?? "—"} /><Row k="Address" v={form?.guardian_address ?? "—"} />
             <div style={{ borderTop: `1px solid ${gold}` }} className="my-2" />
             <p>This card is the property of {SCHOOL_NAME}. It must be carried at all times within the school and shown on request.</p>
             <p className="mt-1">If found, please return it to the school office.</p>
-            <div className="absolute inset-x-3 bottom-3 flex items-end justify-between">
-              <div className="text-center"><div style={{ borderTop: "1px solid #111", width: 90 }} /><p className="mt-0.5 text-[8px]">Headmaster's signature</p></div>
+            <div className="mt-3 flex items-end justify-between">
+              <div className="text-center">
+                <svg viewBox="0 0 100 30" width="90" height="27" role="img" aria-label="Generated signature mark" className="text-ink">
+                  <title>Generated signature mark</title>
+                  <path d="M5 24 C12 16 19 5 23 4 C27 2 17 27 13 25 C10 23 23 15 31 14 C38 12 24 26 29 23 L40 13 C44 8 41 24 46 21 C50 17 53 11 54 13 C56 16 48 25 55 22 L66 15 C71 11 65 22 70 20 C74 18 77 13 80 15 C84 18 88 17 94 12 M14 27 C38 23 67 25 94 21 M58 8 L59 7" fill="none" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+                <div style={{ borderTop: "1px solid #111", width: 90 }} /><p className="mt-0.5 text-[8px]">Headmaster's signature</p>
+              </div>
               <img src={assetUrl(schoolLogo.url)} crossOrigin="anonymous" alt="" style={{ width: 34, height: 34, opacity: 0.85 }} className="object-contain" />
             </div>
           </div>
