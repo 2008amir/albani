@@ -48,3 +48,5 @@ use the editor.
 - Only `can(uid,'results','add')` (admin/permitted headmaster) may create exams; teachers only pick an open ("Recording started") exam and enter marks.
 - Student PDFs (ID card at ID-1 85.6×53.98mm, multi-page A4 form) are captured from on-page previews via `src/lib/pdf-export.ts`, which lazy-loads jspdf/html2canvas-pro so SSR never imports them.
 - QR student pages use an exact-registration read-only RPC rather than anonymous table access, keeping unrelated profile fields and writes private; card QR links use the current website origin.
+- Student passport photos are stored in the `media` bucket under `student-photos/<student_id>/` (set via `set_my_photo` RPC, `students.photo_path`) and served via `/api/public/media/*`, because the QR page is public by the user's choice.
+- Undertaking bodies are `site_pages` rows `parent-undertaking` / `student-undertaking`; the "I, …," opening is fixed in code (`undertakingHtml`) so names are always filled in.

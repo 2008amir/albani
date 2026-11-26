@@ -38,6 +38,7 @@ import { Route as AuthenticatedAppSchoolRulesRouteImport } from './routes/_authe
 import { Route as AuthenticatedAppSettingsRouteImport } from './routes/_authenticated/app.settings'
 import { Route as AuthenticatedAppStaffRouteImport } from './routes/_authenticated/app.staff'
 import { Route as AuthenticatedAppSuggestionsRouteImport } from './routes/_authenticated/app.suggestions'
+import { Route as AuthenticatedAppUndertakingFormRouteImport } from './routes/_authenticated/app.undertaking-form'
 import { Route as AuthenticatedAppNewsIndexRouteImport } from './routes/_authenticated/app.news.index'
 import { Route as AuthenticatedAppNewsIdRouteImport } from './routes/_authenticated/app.news.$id'
 import { Route as AuthenticatedAppPaymentsIdRouteImport } from './routes/_authenticated/app.payments.$id'
@@ -214,6 +215,12 @@ const AuthenticatedAppSuggestionsRoute =
     path: '/suggestions',
     getParentRoute: () => AuthenticatedAppRoute,
   } as any)
+const AuthenticatedAppUndertakingFormRoute =
+  AuthenticatedAppUndertakingFormRouteImport.update({
+    id: '/undertaking-form',
+    path: '/undertaking-form',
+    getParentRoute: () => AuthenticatedAppRoute,
+  } as any)
 const AuthenticatedAppNewsIndexRoute =
   AuthenticatedAppNewsIndexRouteImport.update({
     id: '/news/',
@@ -367,6 +374,7 @@ export interface FileRoutesByFullPath {
   '/app/settings': typeof AuthenticatedAppSettingsRoute
   '/app/staff': typeof AuthenticatedAppStaffRoute
   '/app/suggestions': typeof AuthenticatedAppSuggestionsRoute
+  '/app/undertaking-form': typeof AuthenticatedAppUndertakingFormRoute
   '/app/': typeof AuthenticatedAppIndexRoute
   '/app/news/$id': typeof AuthenticatedAppNewsIdRoute
   '/app/payments/$id': typeof AuthenticatedAppPaymentsIdRoute
@@ -417,6 +425,7 @@ export interface FileRoutesByTo {
   '/app/settings': typeof AuthenticatedAppSettingsRoute
   '/app/staff': typeof AuthenticatedAppStaffRoute
   '/app/suggestions': typeof AuthenticatedAppSuggestionsRoute
+  '/app/undertaking-form': typeof AuthenticatedAppUndertakingFormRoute
   '/app': typeof AuthenticatedAppIndexRoute
   '/app/news/$id': typeof AuthenticatedAppNewsIdRoute
   '/app/payments/$id': typeof AuthenticatedAppPaymentsIdRoute
@@ -470,6 +479,7 @@ export interface FileRoutesById {
   '/_authenticated/app/settings': typeof AuthenticatedAppSettingsRoute
   '/_authenticated/app/staff': typeof AuthenticatedAppStaffRoute
   '/_authenticated/app/suggestions': typeof AuthenticatedAppSuggestionsRoute
+  '/_authenticated/app/undertaking-form': typeof AuthenticatedAppUndertakingFormRoute
   '/_authenticated/app/': typeof AuthenticatedAppIndexRoute
   '/_authenticated/app/news/$id': typeof AuthenticatedAppNewsIdRoute
   '/_authenticated/app/payments/$id': typeof AuthenticatedAppPaymentsIdRoute
@@ -523,6 +533,7 @@ export interface FileRouteTypes {
     | '/app/settings'
     | '/app/staff'
     | '/app/suggestions'
+    | '/app/undertaking-form'
     | '/app/'
     | '/app/news/$id'
     | '/app/payments/$id'
@@ -573,6 +584,7 @@ export interface FileRouteTypes {
     | '/app/settings'
     | '/app/staff'
     | '/app/suggestions'
+    | '/app/undertaking-form'
     | '/app'
     | '/app/news/$id'
     | '/app/payments/$id'
@@ -625,6 +637,7 @@ export interface FileRouteTypes {
     | '/_authenticated/app/settings'
     | '/_authenticated/app/staff'
     | '/_authenticated/app/suggestions'
+    | '/_authenticated/app/undertaking-form'
     | '/_authenticated/app/'
     | '/_authenticated/app/news/$id'
     | '/_authenticated/app/payments/$id'
@@ -871,6 +884,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAppSuggestionsRouteImport
       parentRoute: typeof AuthenticatedAppRoute
     }
+    '/_authenticated/app/undertaking-form': {
+      id: '/_authenticated/app/undertaking-form'
+      path: '/undertaking-form'
+      fullPath: '/app/undertaking-form'
+      preLoaderRoute: typeof AuthenticatedAppUndertakingFormRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
     '/_authenticated/app/news/': {
       id: '/_authenticated/app/news/'
       path: '/news'
@@ -1035,6 +1055,7 @@ interface AuthenticatedAppRouteChildren {
   AuthenticatedAppSettingsRoute: typeof AuthenticatedAppSettingsRoute
   AuthenticatedAppStaffRoute: typeof AuthenticatedAppStaffRoute
   AuthenticatedAppSuggestionsRoute: typeof AuthenticatedAppSuggestionsRoute
+  AuthenticatedAppUndertakingFormRoute: typeof AuthenticatedAppUndertakingFormRoute
   AuthenticatedAppIndexRoute: typeof AuthenticatedAppIndexRoute
   AuthenticatedAppNewsIdRoute: typeof AuthenticatedAppNewsIdRoute
   AuthenticatedAppPaymentsIdRoute: typeof AuthenticatedAppPaymentsIdRoute
@@ -1072,6 +1093,7 @@ const AuthenticatedAppRouteChildren: AuthenticatedAppRouteChildren = {
   AuthenticatedAppSettingsRoute: AuthenticatedAppSettingsRoute,
   AuthenticatedAppStaffRoute: AuthenticatedAppStaffRoute,
   AuthenticatedAppSuggestionsRoute: AuthenticatedAppSuggestionsRoute,
+  AuthenticatedAppUndertakingFormRoute: AuthenticatedAppUndertakingFormRoute,
   AuthenticatedAppIndexRoute: AuthenticatedAppIndexRoute,
   AuthenticatedAppNewsIdRoute: AuthenticatedAppNewsIdRoute,
   AuthenticatedAppPaymentsIdRoute: AuthenticatedAppPaymentsIdRoute,
