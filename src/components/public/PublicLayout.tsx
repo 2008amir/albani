@@ -1,6 +1,7 @@
 import { assetUrl } from "@/lib/asset-url";
 import { Link } from "@tanstack/react-router";
-import { useState, type ReactNode } from "react";
+import type React from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { ChevronDown, Menu, X, Loader2, Mail, Phone, MapPin, MessageCircle, Send, Facebook, Instagram, AtSign, Music2, type LucideIcon } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -41,10 +42,25 @@ export function Brand({ light }: { light?: boolean }) {
   );
 }
 
+function useSignedIn() {
+  const [signedIn, setSignedIn] = useState(false);
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => setSignedIn(!!data.session));
+    const { data } = supabase.auth.onAuthStateChange((_e, session) => setSignedIn(!!session));
+    return () => data.subscription.unsubscribe();
+  }, []);
+  return signedIn;
+}
+
+function PortalLink({ tab, signedIn, children, ...rest }: { tab: "staff" | "student"; signedIn: boolean; children: ReactNode } & Omit<React.ComponentProps<"a">, "href" | "children">) {
+  return signedIn ? <Link to="/app" {...rest}>{children}</Link> : <Link to="/login" search={{ tab }} {...rest}>{children}</Link>;
+}
+
 export function PublicHeader({ back }: { back?: ReactNode }) {
   const [open, setOpen] = useState(false);
   const [exploreOpen, setExploreOpen] = useState(false);
   const closeMenu = () => { setOpen(false); setExploreOpen(false); };
+  const signedIn = useSignedIn();
   const link = "text-sm font-medium text-foreground/80 hover:text-primary transition-colors";
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur">
@@ -59,8 +75,8 @@ export function PublicHeader({ back }: { back?: ReactNode }) {
             </DropdownMenuContent>
           </DropdownMenu>
           <Link to="/contact" className={link} activeProps={{ className: "text-primary" }}>Contact</Link>
-          <Link to="/login" search={{ tab: "staff" }} className={link}>Staff login</Link>
-          <Button asChild size="sm"><Link to="/login" search={{ tab: "student" }}>Student login</Link></Button>
+          {!signedIn && <PortalLink tab="staff" signedIn={signedIn} className={link}>Staff login</PortalLink>}
+          <Button asChild size="sm"><PortalLink tab="student" signedIn={signedIn}>{signedIn ? "My panel" : "Student login"}</PortalLink></Button>
         </nav>
         <Button variant="ghost" size="icon" className="md:hidden" onClick={() => { setOpen(!open); setExploreOpen(false); }} aria-label="Menu" aria-expanded={open}>{open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}</Button>
       </div>
@@ -76,8 +92,8 @@ export function PublicHeader({ back }: { back?: ReactNode }) {
             {EXPLORE.map((n) => <Link key={n.to} to={n.to} onClick={closeMenu} className="block py-2 text-sm font-medium hover:text-gold">{n.label}</Link>)}
           </div>}
           <Link to="/contact" onClick={closeMenu} className="block py-2 text-sm font-medium hover:text-gold">Contact</Link>
-          <Button asChild size="sm" className="mt-2 w-full"><Link to="/login" search={{ tab: "student" }} onClick={closeMenu}>Student login</Link></Button>
-          <Button asChild size="sm" variant="outline" className="mt-2 w-full border-ink-foreground/30 bg-transparent text-ink-foreground hover:bg-ink-foreground/10 hover:text-gold"><Link to="/login" search={{ tab: "staff" }} onClick={closeMenu}>Staff login</Link></Button>
+          <Button asChild size="sm" className="mt-2 w-full"><PortalLink tab="student" signedIn={signedIn} onClick={closeMenu}>{signedIn ? "My panel" : "Student login"}</PortalLink></Button>
+          {!signedIn && <Button asChild size="sm" variant="outline" className="mt-2 w-full border-ink-foreground/30 bg-transparent text-ink-foreground hover:bg-ink-foreground/10 hover:text-gold"><PortalLink tab="staff" signedIn={signedIn} onClick={closeMenu}>{signedIn ? "My panel" : "Staff login"}</PortalLink></Button>}
         </div>
       )}
     </header>
@@ -137,6 +153,7 @@ export function usePublicContacts() {
 }
 
 export function PublicFooter() {
+  const signedIn = useSignedIn();
   const { data: contacts } = usePublicContacts();
   return (
     <footer className="pattern-geo text-ink-foreground">
@@ -162,8 +179,8 @@ export function PublicFooter() {
                 </ul>
               </li>
               <li><Link to="/contact" className="hover:text-gold">Contact</Link></li>
-              <li><Link to="/login" search={{ tab: "staff" }} className="hover:text-gold">Staff</Link></li>
-              <li><Link to="/login" search={{ tab: "student" }} className="hover:text-gold">Student</Link></li>
+              <li><PortalLink tab="staff" signedIn={signedIn} className="hover:text-gold">Staff</PortalLink></li>
+              <li><PortalLink tab="student" signedIn={signedIn} className="hover:text-gold">Student</PortalLink></li>
             </ul>
           </nav>
           <section className="mt-10" aria-labelledby="footer-contact-heading">

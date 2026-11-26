@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -39,6 +39,9 @@ function Login() {
   const [forgot, setForgot] = useState(false);
 
   const done = () => navigate({ to: "/app" });
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => { if (data.session) navigate({ to: "/app", replace: true }); });
+  }, [navigate]);
 
   const studentLogin = async (e: React.FormEvent) => {
     e.preventDefault();
