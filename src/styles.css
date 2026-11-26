@@ -1,0 +1,409 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: "Source Sans 3", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Fraunces", Georgia, serif;
+  --font-arabic: "Amiri", "Noto Naskh Arabic", serif;
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 2px);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 6px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-gold: var(--gold);
+  --color-ink: var(--ink);
+  --color-ink-foreground: var(--ink-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-offset-background: var(--background);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+:root {
+  --radius: 0.375rem;
+  --background: oklch(0.985 0.006 85);
+  --foreground: oklch(0.22 0.025 160);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.22 0.025 160);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.22 0.025 160);
+  --primary: oklch(0.38 0.07 160);
+  --primary-foreground: oklch(0.98 0.01 85);
+  --secondary: oklch(0.95 0.015 85);
+  --secondary-foreground: oklch(0.3 0.05 160);
+  --muted: oklch(0.955 0.01 85);
+  --muted-foreground: oklch(0.5 0.02 160);
+  --accent: oklch(0.93 0.03 160);
+  --accent-foreground: oklch(0.3 0.06 160);
+  --destructive: oklch(0.55 0.19 27);
+  --destructive-foreground: oklch(0.98 0 0);
+  --success: oklch(0.52 0.12 150);
+  --success-foreground: oklch(0.98 0 0);
+  --warning: oklch(0.72 0.14 75);
+  --warning-foreground: oklch(0.25 0.05 75);
+  --gold: oklch(0.7 0.12 80);
+  --ink: oklch(0.24 0.04 165);
+  --ink-foreground: oklch(0.96 0.015 85);
+  --border: oklch(0.9 0.012 85);
+  --input: oklch(0.88 0.012 85);
+  --ring: oklch(0.5 0.08 160);
+  --chart-1: oklch(0.42 0.08 160);
+  --chart-2: oklch(0.7 0.12 80);
+  --chart-3: oklch(0.55 0.09 220);
+  --chart-4: oklch(0.6 0.12 30);
+  --chart-5: oklch(0.65 0.05 160);
+  --sidebar: oklch(0.24 0.04 165);
+  --sidebar-foreground: oklch(0.9 0.015 85);
+  --sidebar-primary: oklch(0.7 0.12 80);
+  --sidebar-primary-foreground: oklch(0.2 0.03 165);
+  --sidebar-accent: oklch(0.3 0.045 165);
+  --sidebar-accent-foreground: oklch(0.97 0.01 85);
+  --sidebar-border: oklch(0.32 0.04 165);
+  --sidebar-ring: oklch(0.7 0.12 80);
+  --gradient-primary: linear-gradient(135deg, var(--primary), var(--ink));
+  --school-photo-scrim: linear-gradient(to top, var(--ink), color-mix(in oklab, var(--ink) 75%, transparent) 45%, transparent);
+  --shadow-glow: 0 0 0 1px var(--border);
+  --shadow-card: 0 1px 2px oklch(0.2 0.03 160 / 0.06), 0 1px 1px oklch(0.2 0.03 160 / 0.04);
+}
+
+@layer base {
+  * { border-color: var(--color-border); }
+  body { background-color: var(--color-background); color: var(--color-foreground); font-family: var(--font-sans); }
+  h1, h2, h3, h4 { font-family: var(--font-serif); letter-spacing: -0.01em; }
+}
+
+@utility font-arabic { font-family: var(--font-arabic); direction: rtl; }
+@utility card-surface { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); }
+@utility pattern-geo {
+  background-color: var(--ink);
+  background-image:
+    radial-gradient(circle at 25% 25%, oklch(0.7 0.12 80 / 0.12) 0 2px, transparent 3px),
+    radial-gradient(circle at 75% 75%, oklch(0.7 0.12 80 / 0.12) 0 2px, transparent 3px);
+  background-size: 28px 28px;
+}
+@utility rule-gold { height: 2px; width: 56px; background: var(--gold); }
+
+@keyframes fade-in-soft { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@utility animate-fade-soft { animation: fade-in-soft 0.45s ease both; }
+
+/* The supplied school entrance leads the story; portraits keep their full framing. */
+.school-home h1, .school-home h2, .school-home h3 { letter-spacing: 0; }
+.school-home-photo { display: block; width: 100%; height: auto; }
+.school-home-welcome { max-width: 80rem; margin-inline: auto; }
+@media (min-width: 1024px) {
+  .school-home-photograph { max-height: 46rem; overflow: hidden; }
+  .school-home-photo { min-height: 36rem; object-fit: cover; }
+  .school-home-welcome { position: absolute; bottom: 0; right: 0; width: 42rem; padding: 6rem 3rem 2.5rem; background: var(--school-photo-scrim); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .school-home-photo { transition: none; }
+}
+
+/* Portal presentation stays separate from the public website and editor. */
+.school-portal {
+  --background: oklch(0.98 0.003 160);
+  --muted: oklch(0.96 0.004 160);
+  --border: oklch(0.91 0.007 160);
+  --input: oklch(0.87 0.008 160);
+  --shadow-card: 0 2px 5px oklch(0.22 0.025 160 / 0.035);
+}
+.school-portal h1, .school-portal h2, .school-portal h3 { font-family: var(--font-sans); letter-spacing: 0; }
+/* Search sits on its own row above the filters; the filters stay on one horizontal line. */
+.portal-filters { display: flex; flex-direction: column; gap: 0.5rem; padding-block: 0.875rem; border-block: 1px solid var(--border); }
+.portal-filters .portal-search { width: 100%; }
+.portal-filter-row { display: flex; flex-wrap: nowrap; align-items: center; gap: 0.625rem; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.portal-filter-row::-webkit-scrollbar { display: none; }
+.portal-filter-row > * { flex: 0 1 auto; min-width: 0; }
+.portal-filter-row > button[role="combobox"] { flex: 1 1 auto; width: auto; min-width: 6.5rem; overflow: hidden; }
+.portal-filter-row > input { flex: 0 1 auto; width: auto; min-width: 5.5rem; }
+.portal-filter-row > [data-slot="tabs"] { flex: 0 1 auto; }
+.portal-filter-row > button:not([role="combobox"]) { flex: 0 0 auto; }
+.portal-filters input, .portal-filters button[role="combobox"] { height: 2.25rem; background: var(--card); box-shadow: none; }
+.portal-filters .relative > svg { top: 50%; transform: translateY(-50%); }
+.portal-content [role="tablist"] { max-width: 100%; height: auto; min-height: 2.25rem; flex-wrap: wrap; gap: 0.25rem; }
+.portal-content [role="tab"] { min-height: 2rem; padding-inline: 0.75rem; }
+.portal-table th { height: 2.75rem; background: var(--muted); font-size: 0.75rem; font-weight: 600; white-space: nowrap; }
+.portal-table td { padding: 0.875rem 1rem; }
+.portal-table tr:last-child { border-bottom: 0; }
+.portal-page-header button { min-height: 2.25rem; }
+.portal-stat { border-top: 2px solid var(--stat-color, var(--primary)); }
+.portal-stat[data-tone="students"] { --stat-color: var(--chart-1); }
+.portal-stat[data-tone="teachers"] { --stat-color: var(--chart-3); }
+.portal-stat svg { color: var(--stat-color, var(--primary)); }
+@media (max-width: 639px) {
+  .portal-filters { gap: 0.375rem; }
+  .portal-filter-row { gap: 0.375rem; }
+  .portal-filter-row > button[role="combobox"] { min-width: 5.5rem; padding-inline: 0.5rem; }
+  .portal-filter-row > input { min-width: 4.5rem; }
+  .portal-filter-row [role="tablist"] { flex-wrap: nowrap; }
+  .portal-page-header > div:last-child { min-width: 0; max-width: 100%; }
+  .portal-page-header [role="combobox"] { max-width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .animate-fade-soft { animation: none; } }
+
+/* ---- Rich editor styles (from eco-registration) ---- */
+@layer utilities {
+  .glass {
+    background: oklch(1 0 0 / 0.6);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--color-border);
+  }
+  .glass-strong {
+    background: oklch(1 0 0 / 0.85);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--color-border);
+  }
+  .dark .glass {
+    background: oklch(1 0 0 / 0.04);
+    border: 1px solid oklch(1 0 0 / 0.1);
+  }
+  .dark .glass-strong {
+    background: oklch(0.21 0.035 155 / 0.6);
+    border: 1px solid oklch(1 0 0 / 0.12);
+  }
+
+  .gradient-text {
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+  }
+  .gradient-bg {
+    background: var(--gradient-primary);
+  }
+  .gradient-border {
+    position: relative;
+    background-clip: padding-box;
+    border: 1px solid transparent;
+  }
+  .glow {
+    box-shadow: var(--shadow-glow);
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+  .scrollbar-hide {
+    scrollbar-width: none;
+  }
+}
+
+/* ---------- Editor surface (white, like Word) ---------- */
+.rich-editor-light {
+  background: transparent;
+  color: #111827;
+}
+.rich-editor-light h1,
+.rich-editor-light h2,
+.rich-editor-light h3,
+.rich-editor-light h4,
+.rich-editor-light h5,
+.rich-editor-light h6,
+.rich-editor-light strong,
+.rich-editor-light blockquote {
+  color: #111827;
+}
+.rich-editor-light a {
+  color: #2563eb;
+  text-decoration: underline;
+}
+.rich-editor-light .link-url-below {
+  display: inline-block;
+  font-size: 0.8em;
+  color: #6b7280;
+  word-break: break-all;
+}
+.rich-editor-light ul {
+  list-style: disc;
+  padding-left: 1.5rem;
+}
+.rich-editor-light ol {
+  list-style: decimal;
+  padding-left: 1.5rem;
+}
+.rich-editor-light h1 {
+  font-size: 2em;
+  font-weight: 700;
+  margin: 0.6em 0 0.4em;
+}
+.rich-editor-light h2 {
+  font-size: 1.5em;
+  font-weight: 700;
+  margin: 0.6em 0 0.4em;
+}
+.rich-editor-light h3 {
+  font-size: 1.25em;
+  font-weight: 600;
+  margin: 0.6em 0 0.4em;
+}
+.rich-editor-stage .tiptap {
+  background: transparent;
+  color: #111827;
+}
+.rich-editor-stage-fullscreen,
+.rich-html-source {
+  background: transparent;
+  color: #111827;
+}
+.rich-editor-shell-fullscreen {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 100%;
+  background: transparent;
+}
+.rich-editor-shell-fullscreen .tiptap {
+  flex: 1 1 auto;
+  min-height: 100%;
+  width: 100%;
+}
+
+/* ---------- Rich content (editor + published article) responsive media ---------- */
+/* Fallback defaults for images without inline styles */
+.rich-editor-content img:not([style]),
+.prose img:not([style]),
+.rich-image:not([style]) {
+  max-width: 100%;
+  border-radius: 0.5rem;
+  display: block;
+}
+/* When inline style sets width/height/margin/position, preserve them exactly */
+.rich-editor-content img[style],
+.rich-editor-content video[style] {
+  max-width: none !important;
+  max-height: none !important;
+}
+/* Ensure parent containers of absolutely positioned media are relative */
+.rich-editor-content p:has(> img[style*="position"]),
+.rich-editor-content div:has(> img[style*="position"]),
+.rich-editor-content p:has(> video[style*="position"]),
+.rich-editor-content div:has(> video[style*="position"]) {
+  position: relative;
+  min-height: 200px;
+}
+/* Preserve wrapper div styling from the editor */
+.rich-editor-content [data-rich-wrapper] {
+  width: 100%;
+  overflow: hidden;
+}
+/* Allow alignment via TextAlign extension on images (wraps in <div style=text-align>) */
+.rich-editor-content [style*="text-align: left"] img,
+.prose [style*="text-align: left"] img {
+  margin-left: 0;
+  margin-right: auto;
+}
+.rich-editor-content [style*="text-align: right"] img,
+.prose [style*="text-align: right"] img {
+  margin-left: auto;
+  margin-right: 0;
+}
+.rich-editor-content [style*="text-align: center"] img,
+.prose [style*="text-align: center"] img {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Published view: don't add resize handles */
+.rich-editor-content img {
+  resize: none;
+}
+
+/* Video embeds — responsive 16:9 */
+.video-embed,
+.video-embed-youtube,
+[data-youtube-video] {
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  margin: 1rem 0;
+  border-radius: 0.5rem;
+  overflow: hidden;
+  background: #000;
+}
+.video-embed {
+  aspect-ratio: 16 / 9;
+}
+.video-embed iframe,
+.video-embed video,
+.video-embed-youtube iframe,
+[data-youtube-video] iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+[data-youtube-video] {
+  aspect-ratio: 16 / 9;
+}
+[data-youtube-video] iframe {
+  position: absolute;
+}
+
+/* Inline videos posted as plain <video> tag (e.g. mp4 link) */
+.prose video,
+.rich-editor-content video {
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.5rem;
+  display: block;
+  margin: 1rem auto;
+}
+
+/* Mobile: tighten paddings & wrap toolbars */
+@media (max-width: 640px) {
+  .rich-editor-content {
+    padding: 0.75rem !important;
+  }
+  .prose {
+    font-size: 0.95rem;
+  }
+}
+
+/* Logo tinted to the site's green palette */
+.logo-tint {
+  filter: saturate(0.2) sepia(0.35) hue-rotate(70deg) saturate(2.6) brightness(1.02);
+}
+
+@media print {
+  aside, header.sticky { display: none !important; }
+  body { background: white; }
+  .card-surface { box-shadow: none; }
+}

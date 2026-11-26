@@ -1,0 +1,44 @@
+<!-- LOVABLE:BEGIN -->
+> [!IMPORTANT]
+> This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
+> published git history — force pushing, or rebasing/amending/squashing commits
+> that are already pushed — as it rewrites history on Lovable's side and the
+> user will likely lose their project history.
+>
+> Commits you push to the connected branch sync back to Lovable and show up in
+> the editor, so keep the branch in a working state.
+
+## What Lovable manages
+
+Rules outside this block are the project's own. Change the pieces below in
+Lovable, not by hand. With the [Lovable MCP](https://mcp.lovable.dev)
+connected, `send_message` asks Lovable to do it; otherwise ask the user to
+use the editor.
+
+- **Database.** Do not add or edit `supabase/migrations/` or `drizzle/`.
+  Ask Lovable to change the schema.
+- **Generated files.** Do not edit a file whose header says it is automatically
+  generated.
+- **AI gateway.** Keep model calls on Lovable's gateway, and keep
+  `LOVABLE_API_KEY` out of browser code.
+- **Connectors.** Lovable provides native connectors. `list_connectors` shows
+  which are enabled; `add_connector` only returns the dashboard link. When a
+  connector is enabled, calls go through the connector gateway and need
+  `LOVABLE_API_KEY`. When Lovable does not provide one, users can bring their
+  own key and store it in Secrets.
+- **Secrets.** Lovable manages them. Do not put secret values in the repo.
+<!-- LOVABLE:END -->
+
+## Project rules
+- tsconfig relaxes noImplicitReturns, exactOptionalPropertyTypes, noUncheckedIndexedAccess and noPropertyAccessFromIndexSignature: the imported eco-registration editor and the large admin UI are written against standard strict mode.
+- All authorization lives in the database (`public.can(uid, module, action)`, RLS, SECURITY DEFINER RPCs) or in `src/lib/admin.functions.ts` server functions that call `can` first; UI permission checks are cosmetic only.
+- Accounts that need auth-admin APIs (teacher/student/headmaster creation, suspension via ban, password resets) go through server functions; everything else uses the browser client under RLS.
+- New auth users get role from `raw_app_meta_data.initial_role`, defaulting to `student`.
+- Students sign in with reg number mapped to a synthetic email (`studentEmail()` in `src/lib/school.ts`).
+- Website media lives in the private `media` bucket and is served through `/api/public/media/*` (workspace blocks public buckets); payment proofs live in private `payment-proofs` and are read via signed URLs.
+- The rich-text editor is the eco-registration `RichEditor` (Tiptap) copied into `src/components/editor/`; render saved HTML only via `RichContent` (sanitized with DOMPurify).
+- Academic years double as class levels (students, subjects, exams and teacher assignments are scoped by department + academic year).
+- Portal presentation uses the shared FilterToolbar and school-portal-scoped styles; this keeps filters compact without changing public pages, editor controls or authorization.
+- Uploaded homepage photography and branding use CDN asset pointers, with the long-form school story in a separate public component; this keeps media out of source history and the homepage maintainable.
+- Resolve Lovable CDN image paths through `assetUrl` at display time, including rich content, so external hosts use the publicly reachable asset origin without changing private media/proof URLs.
+- Gallery captions store the English title on the first line and Arabic subtitle on following lines; public and admin views split the same field to preserve compatibility with existing photos.

@@ -1,0 +1,50 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { RoleGate } from "@/components/app/AppShell";
+import { Loading } from "@/components/app/bits";
+import { useMyResults } from "@/components/app/StudentResult";
+import { deptLabel, fmtDate, studentName, SCHOOL_NAME_AR } from "@/lib/school";
+import { useMe } from "@/lib/me";
+
+export const Route = createFileRoute("/_authenticated/app/student/")({
+  component: () => <RoleGate roles={["student"]}><StudentHome /></RoleGate>,
+});
+
+function StudentHome() {
+  const { data: me } = useMe();
+  const s = me!.student;
+  const { data: results, isLoading } = useMyResults(s.id);
+  const { data: subjects } = useQuery({
+    queryKey: ["my-subjects", s.department, s.academic_year_id],
+    queryFn: async () => (await supabase.from("subjects").select("id, academic_year_id").eq("department", s.department)).data?.filter((x) => !x.academic_year_id || x.academic_year_id === s.academic_year_id).length ?? 0,
+  });
+  const years = [...new Set((results ?? []).map((r: any) => r.exams?.academic_years?.name))];
+  return (
+    <div className="space-y-6">
+      <div className="pattern-geo overflow-hidden rounded-lg p-6 text-ink-foreground sm:p-8">
+        <p dir="rtl" lang="ar" className="font-arabic text-lg text-gold">{SCHOOL_NAME_AR}</p>
+        <h1 className="mt-3 text-3xl font-semibold">Welcome, {s.first_name}</h1>
+        <div className="mt-5 grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-5">
+          {[["Full name", studentName(s)], ["Registration no.", s.reg_no], ["Department", deptLabel(s.department)], ["Academic year", s.academic_years?.name], ["Subjects", subjects ?? "—"]].map(([k, v]) => (
+            <div key={k as string}><p className="text-ink-foreground/60">{k}</p><p className="font-semibold">{v}</p></div>))}
+        </div>
+      </div>
+      <div>
+        <h2 className="mb-3 text-lg font-semibold">Latest result</h2>
+        {isLoading ? <Loading /> : !results?.length ? <div className="card-surface p-6 text-sm text-muted-foreground">No published results yet.</div> : (
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {results.slice(0, 3).map((r: any) => (
+              <Link key={r.id} to="/app/student/results" search={{ exam: r.exam_id }} className="card-surface p-5 transition-colors hover:border-primary/40">
+                <p className="text-xs uppercase tracking-wider text-muted-foreground">{fmtDate(r.exams?.exam_date)} · {r.exams?.academic_years?.name}</p>
+                <p className="mt-2 font-semibold">{r.exams?.name}</p>
+                <div className="mt-4 flex gap-6"><div><p className="text-xs text-muted-foreground">Total</p><p className="font-serif text-2xl font-semibold">{Number(r.total)}</p></div><div><p className="text-xs text-muted-foreground">Position</p><p className="font-serif text-2xl font-semibold">{r.position}</p></div></div>
+              </Link>
+            ))}
+          </div>
+        )}
+        {years.length > 0 && <p className="mt-4 text-sm text-muted-foreground">Academic years on record: {years.join(", ")}</p>}
+      </div>
+    </div>
+  );
+}
