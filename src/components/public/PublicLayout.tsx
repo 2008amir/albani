@@ -163,6 +163,7 @@ export function PublicFooter() {
               </li>
               <li><Link to="/contact" className="hover:text-gold">Contact</Link></li>
               <li><Link to="/login" search={{ tab: "staff" }} className="hover:text-gold">Staff</Link></li>
+              <li><Link to="/login" search={{ tab: "student" }} className="hover:text-gold">Student</Link></li>
             </ul>
           </nav>
           <section className="mt-10" aria-labelledby="footer-contact-heading">
