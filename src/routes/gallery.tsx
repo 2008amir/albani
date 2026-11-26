@@ -29,9 +29,9 @@ function Gallery() {
     <PublicLayout>
       <PageIntro eyebrow="Explore" title="Photo gallery" />
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
-        {isLoading ? <div className="grid grid-cols-2 gap-3 md:grid-cols-4">{[...Array(8)].map((_, i) => <div key={i} className="aspect-square animate-pulse rounded bg-muted" />)}</div>
+        {isLoading ? <div className="grid grid-cols-1 gap-3 md:grid-cols-3">{[...Array(6)].map((_, i) => <div key={i} className="aspect-square animate-pulse rounded bg-muted" />)}</div>
           : !data?.length ? <div className="card-surface px-6 py-16 text-center"><h3 className="text-lg font-semibold">No photos yet</h3><p className="text-sm text-muted-foreground">Published photographs will appear here.</p></div>
-          : <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
+          : <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
               {data.map((g, idx) => (
                 <figure key={g.id} className="overflow-hidden rounded border border-border bg-card">
                   <Button variant="ghost" onClick={() => setOpen(idx)} aria-label={`View ${g.caption.split("\n")[0]}`} className="group block aspect-[3/4] h-auto w-full overflow-hidden rounded-none p-0">

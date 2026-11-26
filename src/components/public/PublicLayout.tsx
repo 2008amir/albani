@@ -35,7 +35,7 @@ export function Brand({ light }: { light?: boolean }) {
       <img src={assetUrl(schoolLogo.url)} alt="Albani Katsina school logo" width={48} height={48} className="h-12 w-12 shrink-0 rounded-full object-contain" />
       <span className="leading-tight">
         <span className={`block font-serif text-lg font-semibold ${light ? "text-ink-foreground" : "text-foreground"}`}>{SCHOOL_NAME}</span>
-        <span dir="rtl" lang="ar" className={`hidden sm:block font-arabic text-[13px] ${light ? "text-ink-foreground/75" : "text-muted-foreground"}`}>{SCHOOL_NAME_AR}</span>
+        <span dir="rtl" lang="ar" className={`block font-arabic text-[11px] leading-snug sm:text-[13px] ${light ? "text-ink-foreground/75" : "text-muted-foreground"}`}>{SCHOOL_NAME_AR}</span>
       </span>
     </Link>
   );
@@ -155,7 +155,12 @@ export function PublicFooter() {
             <div className="rule-gold my-3" />
             <ul className="flex flex-col gap-4 text-sm text-ink-foreground/75">
               {NAV.map((n) => <li key={n.to}><Link to={n.to} className="hover:text-gold">{n.label}</Link></li>)}
-              <li><Link to="/login" search={{ tab: "student" }} className="hover:text-gold">Explore</Link></li>
+              <li className="pt-1">
+                <p className="font-semibold text-gold">Explore</p>
+                <ul className="mt-3 flex flex-col gap-3 border-l border-ink-foreground/20 pl-4">
+                  {EXPLORE.map((e) => <li key={e.to}><Link to={e.to} className="hover:text-gold">{e.label}</Link></li>)}
+                </ul>
+              </li>
               <li><Link to="/contact" className="hover:text-gold">Contact</Link></li>
               <li><Link to="/login" search={{ tab: "staff" }} className="hover:text-gold">Staff</Link></li>
             </ul>
