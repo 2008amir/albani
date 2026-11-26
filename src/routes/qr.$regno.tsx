@@ -1,6 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowLeft, ShieldCheck } from "lucide-react";
+import { studentPhotoUrl } from "@/lib/student-qr";
 import { getStudentQrDetails } from "@/lib/student-qr.functions";
 import { SCHOOL_NAME, SCHOOL_NAME_AR, deptLabel, fmtDate } from "@/lib/school";
 import { assetUrl } from "@/lib/asset-url";
@@ -42,7 +43,7 @@ function StudentIdentity() {
       <div className="mx-auto max-w-2xl"><p className="font-serif text-2xl font-semibold">{SCHOOL_NAME}</p><p dir="rtl" lang="ar" className="mt-2 text-left font-arabic text-lg text-gold">{SCHOOL_NAME_AR}</p></div>
     </header>
     <div className="mx-auto max-w-2xl px-6 py-8">
-      <img src={assetUrl(schoolLogo.url)} alt={`${SCHOOL_NAME} school emblem`} className="mx-auto mb-6 h-36 w-36 object-contain" />
+      {studentPhotoUrl(student.photo_path) ? <img src={studentPhotoUrl(student.photo_path)!} alt="Student passport photo" className="mx-auto mb-6 h-40 w-40 rounded-lg border-4 border-gold object-cover" /> : <img src={assetUrl(schoolLogo.url)} alt={`${SCHOOL_NAME} school emblem`} className="mx-auto mb-6 h-36 w-36 object-contain" />}
       <h1 className="text-center text-2xl font-semibold">{[student.first_name, student.middle_name, student.other_name].filter(Boolean).join(" ")}</h1>
       <p className="mt-2 text-center text-muted-foreground">{student.reg_no}</p>
       <p className={`my-6 flex items-center justify-center gap-2 border-y border-border py-4 font-semibold ${student.status === "active" ? "text-success" : student.status === "suspended" ? "text-destructive" : "text-primary"}`}><ShieldCheck className="h-5 w-5" />Status: {status}</p>

@@ -11,12 +11,12 @@ import { RichContent } from "@/components/editor/RichContent";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { SCHOOL_NAME, SCHOOL_NAME_AR, deptLabel, fmtDate, studentName } from "@/lib/school";
-import { parentUndertaking, studentUndertaking } from "@/lib/student-form";
+import { parentPrefix, studentPrefix, undertakingHtml } from "@/lib/student-form";
 import { exportNodesToPdf, ID_CARD_MM, A4_MM } from "@/lib/pdf-export";
 import { assetUrl } from "@/lib/asset-url";
 import schoolLogo from "@/assets/school-logo.png.asset.json";
 import { useMe } from "@/lib/me";
-import { ID_PHOTO_WIDTH, ID_QR_SIZE, studentQrUrl } from "@/lib/student-qr";
+import { ID_PHOTO_WIDTH, ID_QR_SIZE, studentPhotoUrl, studentQrUrl } from "@/lib/student-qr";
 
 export const Route = createFileRoute("/_authenticated/app/student/documents")({
   head: () => portalHead("ID Card / Form", "Preview and download your student ID card and profile form."),
@@ -34,12 +34,14 @@ function Documents() {
     enabled: !!s,
     queryFn: async () => {
       if (!s) return null;
-      const [form, rules, student] = await Promise.all([
+      const [form, rules, student, under] = await Promise.all([
         supabase.from("student_forms").select("*").eq("student_id", s.id).maybeSingle(),
         supabase.from("site_pages").select("content_html").eq("slug", "school-rules").maybeSingle(),
         supabase.from("students").select("*, academic_years(name)").eq("id", s.id).single(),
+        supabase.from("site_pages").select("slug, content_html").in("slug", ["parent-undertaking", "student-undertaking"]),
       ]);
-      return { form: form.data, rules: rules.data?.content_html ?? "", student: student.data };
+      const u = Object.fromEntries((under.data ?? []).map((r) => [r.slug, r.content_html]));
+      return { form: form.data, rules: rules.data?.content_html ?? "", student: student.data, parentBody: u["parent-undertaking"] ?? "", studentBody: u["student-undertaking"] ?? "" };
     },
   });
   if (isLoading || !data || !s) return <Loading />;
@@ -50,7 +52,7 @@ function Documents() {
       <Tabs defaultValue="id">
         <TabsList className="mb-4"><TabsTrigger value="id">ID card</TabsTrigger><TabsTrigger value="form">Form</TabsTrigger></TabsList>
         <TabsContent value="id"><IdCardTab st={st} form={data.form} /></TabsContent>
-        <TabsContent value="form">{data.form ? <FormTab st={st} form={data.form} rules={data.rules} /> : (
+        <TabsContent value="form">{data.form ? <FormTab st={st} form={data.form} rules={data.rules} parentBody={data.parentBody} studentBody={data.studentBody} /> : (
           <div className="card-surface p-6 text-sm">You have not filled your profile form yet. <Link to="/app/student/profile" className="font-medium text-primary">Fill it now →</Link></div>
         )}</TabsContent>
       </Tabs>
@@ -97,7 +99,7 @@ function IdCardTab({ st, form }: { st: any; form: any }) {
             </div>
             <div style={{ background: gold, height: 3 }} />
             <div className="flex h-[141px] items-center gap-3 pl-3 pr-[80px]">
-              <div style={{ width: ID_PHOTO_WIDTH, height: ID_PHOTO_WIDTH, background: "var(--muted)", border: `2px solid ${gold}`, color: ink }} className="grid shrink-0 place-items-center rounded-md text-[26px] font-bold">{initials}</div>
+              {studentPhotoUrl(st.photo_path) ? <img src={studentPhotoUrl(st.photo_path)!} alt="" style={{ width: ID_PHOTO_WIDTH, height: ID_PHOTO_WIDTH, border: `2px solid ${gold}` }} className="shrink-0 rounded-md object-cover" /> : <div style={{ width: ID_PHOTO_WIDTH, height: ID_PHOTO_WIDTH, background: "var(--muted)", border: `2px solid ${gold}`, color: ink }} className="grid shrink-0 place-items-center rounded-md text-[26px] font-bold">{initials}</div>}
               <div className="min-w-0 space-y-1 leading-tight" style={{ color: "#111" }}>
                 <p style={{ color: ink }} className="text-[13px] font-bold">{name}</p>
                 <Row k="Reg. no." v={st.reg_no} /><Row k="Department" v={deptLabel(st.department)} /><Row k="Class" v={st.academic_years?.name ?? "—"} /><Row k="Enrolled" v={fmtDate(st.enrolled_at)} />
@@ -153,7 +155,7 @@ function Page({ title, children, innerRef, n, total }: { title: string; children
   );
 }
 
-function FormTab({ st, form, rules }: { st: any; form: any; rules: string }) {
+function FormTab({ st, form, rules, parentBody, studentBody }: { st: any; form: any; rules: string; parentBody: string; studentBody: string }) {
   const refs = useRef<(HTMLDivElement | null)[]>([]);
   const { busy, run } = useDownload();
   const name = [form.first_name, form.second_name, form.other_name].filter(Boolean).join(" ");
@@ -162,7 +164,7 @@ function FormTab({ st, form, rules }: { st: any; form: any; rules: string }) {
     <table className="mb-6 w-full border-collapse text-[14px]"><tbody>{rows.map(([k, v]) => (
       <tr key={k}><th style={{ background: "#f4f4f4", border: "1px solid #ccc", width: "38%" }} className="p-2 text-left font-semibold">{k}</th><td style={{ border: "1px solid #ccc" }} className="p-2">{(v as string) || "—"}</td></tr>))}</tbody></table>
   );
-  const sign = (label: string) => <div className="mt-16 flex justify-between gap-8 text-[13px]"><div className="flex-1"><div style={{ borderTop: "1px solid #111" }} /><p className="mt-1">{label}</p></div><div className="w-48"><div style={{ borderTop: "1px solid #111" }} /><p className="mt-1">Date</p></div></div>;
+  const sign = (label: string) => <div className="absolute inset-x-16 bottom-20 flex justify-between gap-8 text-[13px]"><div className="flex-1"><div style={{ borderTop: "1px solid #111" }} /><p className="mt-1">{label}</p></div><div className="w-48"><div style={{ borderTop: "1px solid #111" }} /><p className="mt-1">Date</p></div></div>;
   const set = (i: number) => (el: HTMLDivElement | null) => { refs.current[i] = el; };
   return (
     <div className="space-y-6">
@@ -179,12 +181,12 @@ function FormTab({ st, form, rules }: { st: any; form: any; rules: string }) {
         {rules ? <RichContent html={rules} id="doc-rules" /> : <p>No rules published yet.</p>}
       </Page>
       <Page title="Parent / guardian undertaking" innerRef={set(2)} n={3} total={4}>
-        <p>{parentUndertaking(form.parent_undertaking_name, name)}</p>
+        <RichContent html={undertakingHtml(parentPrefix(form.parent_undertaking_name, name), parentBody)} id="doc-parent-u" />
         <p className="mt-4">☑ Accepted by <strong>{form.parent_undertaking_name}</strong></p>
         {sign("Parent / guardian signature")}
       </Page>
       <Page title="Student undertaking" innerRef={set(3)} n={4} total={4}>
-        <p>{studentUndertaking(form.student_undertaking_name)}</p>
+        <RichContent html={undertakingHtml(studentPrefix(form.student_undertaking_name), studentBody)} id="doc-student-u" />
         <p className="mt-4">☑ Accepted by <strong>{form.student_undertaking_name}</strong></p>
         {sign("Student signature")}
       </Page>

@@ -26,6 +26,7 @@ const STAFF_NAV: NavItem[] = [
   { to: "/app/results", label: "Results", icon: ClipboardList, module: "results" },
   { to: "/app/fees", label: "School Fee", icon: Wallet, module: "fees" },
   { to: "/app/school-rules", label: "School Rules", icon: ScrollText, module: "students" },
+  { to: "/app/undertaking-form", label: "Undertaking Form", icon: ScrollText, module: "students" },
   { to: "/app/contacts", label: "Contacts", icon: Phone, module: "contacts" },
   { to: "/app/suggestions", label: "Suggestions", icon: MessageSquare, module: "suggestions" },
   { to: "/app/staff", label: "Staff Directory", icon: Contact, module: "staff" },
@@ -63,7 +64,7 @@ const ROLE_LABEL = { admin: "Administrator", headmaster: "Headmaster", teacher: 
 function SideNav({ me, onNavigate }: { me: Me; onNavigate?: () => void }) {
   const items = navFor(me);
   const groups = me.primaryRole === "admin" || me.primaryRole === "headmaster" ? [
-    { label: "School", items: items.filter((n) => ["/app/dashboard", "/app/teachers", "/app/students", "/app/graduated", "/app/school-rules", "/app/results", "/app/academic-years"].includes(n.to)) },
+    { label: "School", items: items.filter((n) => ["/app/dashboard", "/app/teachers", "/app/students", "/app/graduated", "/app/school-rules", "/app/undertaking-form", "/app/results", "/app/academic-years"].includes(n.to)) },
     { label: "Finance", items: items.filter((n) => ["/app/fees", "/app/registration-fees", "/app/reports"].includes(n.to)) },
     { label: "Website", items: items.filter((n) => ["/app/contacts", "/app/suggestions", "/app/staff", "/app/gallery", "/app/programmes", "/app/news"].includes(n.to)) },
     { label: "Administration", items: items.filter((n) => n.to === "/app/settings") },

@@ -32,6 +32,15 @@ export const parentUndertaking = (parent: string, student: string) =>
 export const studentUndertaking = (student: string) =>
   `I, ${student || "…………"}, promise to obey all the rules and regulations of Albani Katsina, to respect my teachers and fellow students, to be punctual and diligent in my studies, and to accept any disciplinary action if I break the rules.`;
 
+export const parentPrefix = (parent: string, student: string) => `I, ${parent || "…………"}, the parent/guardian of ${student || "…………"},`;
+export const studentPrefix = (student: string) => `I, ${student || "…………"},`;
+/** Joins the fixed "I, …," opening with the admin-edited undertaking body (rich HTML). */
+export function undertakingHtml(prefix: string, body: string) {
+  const b = body.trim();
+  if (!b) return `<p>${esc(prefix)}</p>`;
+  return b.startsWith("<p>") ? b.replace(/^<p>/, `<p>${esc(prefix)} `) : `<p>${esc(prefix)}</p>${b}`;
+}
+
 const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
 /** Printable form document (opened in a new window so it can be saved as PDF). */

@@ -64,6 +64,13 @@
       "when": 1795712480415,
       "tag": "0008_public_student_qr_lookup",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1795715346616,
+      "tag": "0009_student_passport_photos",
+      "breakpoints": true
     }
   ]
 }

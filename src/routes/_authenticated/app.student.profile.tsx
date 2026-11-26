@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { Loader2 } from "lucide-react";
+import { Camera, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { RoleGate } from "@/components/app/AppShell";
@@ -13,7 +13,8 @@ import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useMe } from "@/lib/me";
-import { RELATIONSHIPS, parentUndertaking, studentFormSchema, studentUndertaking } from "@/lib/student-form";
+import { RELATIONSHIPS, parentPrefix, studentFormSchema, studentPrefix, undertakingHtml } from "@/lib/student-form";
+import { studentPhotoUrl } from "@/lib/student-qr";
 
 export const Route = createFileRoute("/_authenticated/app/student/profile")({
   component: () => <RoleGate roles={["student"]}><Profile /></RoleGate>,
@@ -28,15 +29,38 @@ function Profile() {
   const { data, isLoading } = useQuery({
     queryKey: ["my-form", s.id],
     queryFn: async () => {
-      const [form, rules] = await Promise.all([
+      const [form, rules, under, photo] = await Promise.all([
         supabase.from("student_forms").select("*").eq("student_id", s.id).maybeSingle(),
         supabase.from("site_pages").select("content_html").eq("slug", "school-rules").maybeSingle(),
+        supabase.from("site_pages").select("slug, content_html").in("slug", ["parent-undertaking", "student-undertaking"]),
+        supabase.from("students").select("photo_path").eq("id", s.id).maybeSingle(),
       ]);
-      return { form: form.data, rules: rules.data?.content_html ?? "" };
+      const u = Object.fromEntries((under.data ?? []).map((r) => [r.slug, r.content_html]));
+      return { form: form.data, rules: rules.data?.content_html ?? "", parentBody: u["parent-undertaking"] ?? "", studentBody: u["student-undertaking"] ?? "", photo: photo.data?.photo_path ?? null };
     },
   });
   const [f, setF] = useState<F | null>(null);
   const [busy, setBusy] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const uploadPhoto = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    if (!file.type.startsWith("image/")) return toast.error("Choose an image file");
+    if (file.size > 5 * 1024 * 1024) return toast.error("Photo must be under 5 MB");
+    setUploading(true);
+    const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
+    const path = `student-photos/${s.id}/${Date.now()}.${ext}`;
+    const up = await supabase.storage.from("media").upload(path, file, { contentType: file.type });
+    const rpc = up.error ? null : await supabase.rpc("set_my_photo", { _path: path });
+    setUploading(false);
+    const err = up.error ?? rpc?.error;
+    if (err) return toast.error(err.message);
+    toast.success("Passport photo uploaded");
+    qc.invalidateQueries({ queryKey: ["my-form", s.id] });
+    qc.invalidateQueries({ queryKey: ["my-documents", s.id] });
+    qc.invalidateQueries({ queryKey: ["me"] });
+  };
   useEffect(() => {
     if (!data || f) return;
     setF(data.form ?? {
@@ -69,6 +93,18 @@ function Profile() {
   return (
     <form onSubmit={save} className="mx-auto max-w-3xl space-y-6">
       <PageHeader title="My profile" subtitle="Fill in every field marked * and accept both undertakings, then press Update." />
+      <section className="card-surface p-5">
+        <h2 className="font-semibold">Passport photo</h2>
+        <p className="mt-1 text-sm text-muted-foreground">Used on your ID card and QR page. A clear, front-facing photo works best.</p>
+        <div className="mt-4 flex items-center gap-4">
+          {studentPhotoUrl(data?.photo) ? <img src={studentPhotoUrl(data?.photo)!} alt="Your passport photo" className="h-28 w-28 shrink-0 rounded-md border-2 border-gold object-cover" />
+            : <div className="grid h-28 w-28 shrink-0 place-items-center rounded-md border-2 border-dashed border-border bg-muted text-muted-foreground"><Camera className="h-8 w-8" /></div>}
+          <Button type="button" variant="outline" disabled={uploading} asChild>
+            <label className="cursor-pointer">{uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Camera className="h-4 w-4" />}{data?.photo ? "Change photo" : "Upload photo"}
+              <input type="file" accept="image/*" className="sr-only" onChange={uploadPhoto} disabled={uploading} /></label>
+          </Button>
+        </div>
+      </section>
       <section className="card-surface space-y-4 p-5">
         <h2 className="font-semibold">Personal information</h2>
         <div className="grid gap-4 sm:grid-cols-2">
@@ -100,12 +136,12 @@ function Profile() {
       <section className="card-surface space-y-4 p-5">
         <h2 className="font-semibold">Parent undertaking</h2>
         {field("parent_undertaking_name", "Parent/guardian full name")}
-        <p className="text-sm leading-relaxed">{parentUndertaking(f.parent_undertaking_name, studentFull)}</p>
+        <RichContent html={undertakingHtml(parentPrefix(f.parent_undertaking_name, studentFull), data?.parentBody ?? "")} id="parent-undertaking" />
         <label className="flex items-center gap-2 text-sm font-medium"><Checkbox checked={!!f.parent_accepted} onCheckedChange={(v) => setF({ ...f, parent_accepted: v === true })} />I accept this undertaking *</label>
         <hr className="border-border" />
         <h2 className="font-semibold">Student undertaking</h2>
         {field("student_undertaking_name", "Student full name")}
-        <p className="text-sm leading-relaxed">{studentUndertaking(f.student_undertaking_name)}</p>
+        <RichContent html={undertakingHtml(studentPrefix(f.student_undertaking_name), data?.studentBody ?? "")} id="student-undertaking" />
         <label className="flex items-center gap-2 text-sm font-medium"><Checkbox checked={!!f.student_accepted} onCheckedChange={(v) => setF({ ...f, student_accepted: v === true })} />I accept this undertaking *</label>
       </section>
       <Button type="submit" size="lg" className="w-full sm:w-auto" disabled={busy}>{busy && <Loader2 className="h-4 w-4 animate-spin" />}Update</Button>

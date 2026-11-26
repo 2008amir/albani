@@ -13,5 +13,7 @@ export type StudentQrDetails = {
   first_name: string; middle_name: string; other_name: string | null;
   phone: string | null; address: string; email: string | null;
   guardian_name: string | null; guardian_phone: string | null; guardian_address: string | null;
-  department: "extra" | "islamiyya" | "tahfiz"; class_name: string | null; enrolled_at: string;
+  department: "extra" | "islamiyya" | "tahfiz"; class_name: string | null; enrolled_at: string; photo_path?: string | null;
 };
+/** Passport photos live in the media bucket and are served through the public media route. */
+export const studentPhotoUrl = (path: string | null | undefined) => (path ? `/api/public/media/${path}` : null);

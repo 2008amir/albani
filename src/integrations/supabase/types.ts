@@ -972,6 +972,7 @@ export type Database = {
           id: string
           other_name: string | null
           phone: string | null
+          photo_path: string | null
           reg_no: string
           registration_verified: boolean
           second_name: string
@@ -989,6 +990,7 @@ export type Database = {
           id?: string
           other_name?: string | null
           phone?: string | null
+          photo_path?: string | null
           reg_no: string
           registration_verified?: boolean
           second_name: string
@@ -1006,6 +1008,7 @@ export type Database = {
           id?: string
           other_name?: string | null
           phone?: string | null
+          photo_path?: string | null
           reg_no?: string
           registration_verified?: boolean
           second_name?: string
@@ -1262,6 +1265,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      set_my_photo: { Args: { _path: string }; Returns: undefined }
       student_qr_details: { Args: { _reg_no: string }; Returns: Json }
       teacher_has_dept: {
         Args: { _d: Database["public"]["Enums"]["department"] }
