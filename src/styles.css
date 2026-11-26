@@ -407,9 +407,3 @@
   body { background: white; }
   .card-surface { box-shadow: none; }
 }
-@utility pattern-dots {
-  background-image:
-    radial-gradient(circle at 25% 25%, oklch(0.7 0.12 80 / 0.22) 0 2px, transparent 3px),
-    radial-gradient(circle at 75% 75%, oklch(0.7 0.12 80 / 0.22) 0 2px, transparent 3px);
-  background-size: 28px 28px;
-}
