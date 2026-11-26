@@ -65,19 +65,19 @@ export function PublicHeader({ back }: { back?: ReactNode }) {
         <Button variant="ghost" size="icon" className="md:hidden" onClick={() => { setOpen(!open); setExploreOpen(false); }} aria-label="Menu" aria-expanded={open}>{open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}</Button>
       </div>
       {open && (
-        <div className="border-t border-border bg-background px-4 py-3 md:hidden">
+        <div className="pattern-geo border-t border-ink-foreground/10 px-4 py-3 text-ink-foreground md:hidden">
           {NAV.map((n) => (
-            <Link key={n.to} to={n.to} onClick={closeMenu} className="block py-2 text-sm font-medium">{n.label}</Link>
+            <Link key={n.to} to={n.to} onClick={closeMenu} className="block py-2 text-sm font-medium hover:text-gold">{n.label}</Link>
           ))}
-          <Button variant="ghost" className="w-full justify-between px-0" onClick={() => setExploreOpen(!exploreOpen)} aria-expanded={exploreOpen} aria-controls="mobile-explore-links">
+          <Button variant="ghost" className="w-full justify-between px-0 text-ink-foreground hover:bg-ink-foreground/10 hover:text-gold" onClick={() => setExploreOpen(!exploreOpen)} aria-expanded={exploreOpen} aria-controls="mobile-explore-links">
             Explore all <ChevronDown className={`h-4 w-4 transition-transform ${exploreOpen ? "rotate-180" : ""}`} />
           </Button>
-          {exploreOpen && <div id="mobile-explore-links" className="border-l border-border pl-4">
-            {EXPLORE.map((n) => <Link key={n.to} to={n.to} onClick={closeMenu} className="block py-2 text-sm font-medium">{n.label}</Link>)}
+          {exploreOpen && <div id="mobile-explore-links" className="border-l border-ink-foreground/20 pl-4">
+            {EXPLORE.map((n) => <Link key={n.to} to={n.to} onClick={closeMenu} className="block py-2 text-sm font-medium hover:text-gold">{n.label}</Link>)}
           </div>}
-          <Link to="/contact" onClick={closeMenu} className="block py-2 text-sm font-medium">Contact</Link>
+          <Link to="/contact" onClick={closeMenu} className="block py-2 text-sm font-medium hover:text-gold">Contact</Link>
           <Button asChild size="sm" className="mt-2 w-full"><Link to="/login" search={{ tab: "student" }} onClick={closeMenu}>Student login</Link></Button>
-          <Button asChild size="sm" variant="outline" className="mt-2 w-full"><Link to="/login" search={{ tab: "staff" }} onClick={closeMenu}>Staff login</Link></Button>
+          <Button asChild size="sm" variant="outline" className="mt-2 w-full border-ink-foreground/30 bg-transparent text-ink-foreground hover:bg-ink-foreground/10 hover:text-gold"><Link to="/login" search={{ tab: "staff" }} onClick={closeMenu}>Staff login</Link></Button>
         </div>
       )}
     </header>
