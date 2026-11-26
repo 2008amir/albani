@@ -37,7 +37,7 @@ function Gallery() {
                   <Button variant="ghost" onClick={() => setOpen(idx)} aria-label={`View ${g.caption.split("\n")[0]}`} className="group block aspect-[3/4] h-auto w-full overflow-hidden rounded-none p-0">
                     <img src={assetUrl(g.image_url)} alt={g.caption.split("\n")[0]} loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
                   </Button>
-                  <figcaption className="p-3"><h2 className="text-sm font-semibold">{g.caption.split("\n")[0]}</h2>{g.caption.includes("\n") && <p lang="ar" dir="rtl" className="mt-2 font-arabic text-lg text-primary">{g.caption.split("\n").slice(1).join("\n")}</p>}</figcaption>
+                  <figcaption className="p-3"><h2 className="text-[1.3125rem] font-semibold">{g.caption.split("\n")[0]}</h2>{g.caption.includes("\n") && <p lang="ar" dir="rtl" className="mt-2 font-arabic text-[1.6875rem] text-primary">{g.caption.split("\n").slice(1).join("\n")}</p>}</figcaption>
                 </figure>
               ))}
             </div>}
@@ -48,7 +48,7 @@ function Gallery() {
           {item && <img src={assetUrl(item.image_url)} alt={item.caption.split("\n")[0]} className="max-h-[70vh] w-full object-contain" />}
           <div className="flex items-center justify-between px-2 pb-1">
             <Button variant="ghost" size="icon" aria-label="Previous" onClick={() => changePhoto(-1)}><ChevronLeft /></Button>
-            <div className="min-w-0 px-2 text-center"><p className="text-sm">{item?.caption.split("\n")[0]}</p>{item?.caption.includes("\n") && <p lang="ar" dir="rtl" className="mt-1 font-arabic text-lg">{item.caption.split("\n").slice(1).join("\n")}</p>}</div>
+            <div className="min-w-0 px-2 text-center"><p className="text-[1.3125rem]">{item?.caption.split("\n")[0]}</p>{item?.caption.includes("\n") && <p lang="ar" dir="rtl" className="mt-1 font-arabic text-[1.6875rem]">{item.caption.split("\n").slice(1).join("\n")}</p>}</div>
             <Button variant="ghost" size="icon" aria-label="Next" onClick={() => changePhoto(1)}><ChevronRight /></Button>
           </div>
         </DialogContent>
