@@ -71,6 +71,13 @@
       "when": 1795715346616,
       "tag": "0009_student_passport_photos",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1795718645851,
+      "tag": "0010_live_updates_and_push",
+      "breakpoints": true
     }
   ]
 }

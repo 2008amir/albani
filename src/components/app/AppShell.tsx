@@ -15,6 +15,7 @@ import { Loading } from "@/components/app/bits";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { SCHOOL_NAME, SCHOOL_NAME_AR, deptLabel, fmtDateTime } from "@/lib/school";
 import { cn } from "@/lib/utils";
+import { NotificationToggleItem, NotificationPrompt } from "@/components/app/PushControls";
 
 type NavItem = { to: string; label: string; icon: any; module?: string };
 
@@ -177,6 +178,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setOpen(true)} aria-label="Open menu"><Menu className="h-5 w-5" /></Button>
           <div className="flex min-w-0 flex-1 items-center gap-2 text-sm"><span className="hidden text-muted-foreground md:block">{ROLE_LABEL[me.primaryRole]}</span><ChevronRight className="hidden h-3.5 w-3.5 text-muted-foreground md:block" /><span className="truncate font-medium">{navFor(me).find((n) => pathname === n.to || (n.to !== "/app/student" && n.to !== "/app/teacher" && pathname.startsWith(`${n.to}/`)))?.label ?? "School portal"}</span></div>
           <Notifications me={me} />
+          <NotificationPrompt userId={me.id} />
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" className="gap-2 px-2">
@@ -188,6 +190,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <DropdownMenuLabel className="truncate">{me.student?.reg_no || me.email}</DropdownMenuLabel>
               <DropdownMenuSeparator />
               {me.primaryRole === "student" && <DropdownMenuItem asChild><Link to="/app/student/profile"><UserRound className="h-4 w-4" />Profile</Link></DropdownMenuItem>}
+              <NotificationToggleItem userId={me.id} />
               <DropdownMenuItem asChild><Link to="/change-password"><KeyRound className="h-4 w-4" />Change password</Link></DropdownMenuItem>
               <DropdownMenuItem onClick={signOut}><LogOut className="h-4 w-4" />Sign out</DropdownMenuItem>
             </DropdownMenuContent>

@@ -41,6 +41,21 @@ export type Database = {
         }
         Relationships: []
       }
+      app_config: {
+        Row: {
+          key: string
+          value: string
+        }
+        Insert: {
+          key: string
+          value: string
+        }
+        Update: {
+          key?: string
+          value?: string
+        }
+        Relationships: []
+      }
       audit_logs: {
         Row: {
           action: string
@@ -347,6 +362,7 @@ export type Database = {
           delivery_status: string
           id: string
           link: string | null
+          push_status: string
           read_at: string | null
           title: string
           user_id: string
@@ -358,6 +374,7 @@ export type Database = {
           delivery_status?: string
           id?: string
           link?: string | null
+          push_status?: string
           read_at?: string | null
           title: string
           user_id: string
@@ -369,6 +386,7 @@ export type Database = {
           delivery_status?: string
           id?: string
           link?: string | null
+          push_status?: string
           read_at?: string | null
           title?: string
           user_id?: string
@@ -548,6 +566,33 @@ export type Database = {
           published?: boolean
           title?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      push_subscriptions: {
+        Row: {
+          auth: string
+          created_at: string
+          endpoint: string
+          id: string
+          p256dh: string
+          user_id: string
+        }
+        Insert: {
+          auth: string
+          created_at?: string
+          endpoint: string
+          id?: string
+          p256dh: string
+          user_id: string
+        }
+        Update: {
+          auth?: string
+          created_at?: string
+          endpoint?: string
+          id?: string
+          p256dh?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -1245,6 +1290,10 @@ export type Database = {
           _year: string
         }
         Returns: string
+      }
+      notify_all_users: {
+        Args: { _body: string; _link: string; _title: string }
+        Returns: undefined
       }
       promote_student: {
         Args: { _student: string; _year: string }
