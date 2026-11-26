@@ -47,7 +47,7 @@ export function PublicHeader({ back }: { back?: ReactNode }) {
   const closeMenu = () => { setOpen(false); setExploreOpen(false); };
   const link = "text-sm font-medium text-foreground/80 hover:text-primary transition-colors";
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-border pattern-dots bg-background/95 backdrop-blur">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
         <div className="flex items-center gap-3">{back}<Brand /></div>
         <nav className="hidden items-center gap-7 md:flex">
