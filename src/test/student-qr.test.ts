@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { ID_PHOTO_WIDTH, ID_QR_SIZE, studentQrUrl } from "@/lib/student-qr";
 
 describe("student ID QR", () => {
-  it("enlarges the original 49px square side by 1.2 times", () => {
-    expect(ID_PHOTO_WIDTH).toBe(70);
+  it("keeps the QR at 58.8px while the passport photo is enlarged 1.35x to 94.5px", () => {
+    expect(ID_PHOTO_WIDTH).toBe(94.5);
     expect(ID_QR_SIZE).toBeCloseTo(58.8);
   });
   it("opens the exact registration page on the current website domain", () => {

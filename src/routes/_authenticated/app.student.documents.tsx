@@ -97,7 +97,7 @@ function IdCardTab({ st, form }: { st: any; form: any }) {
             </div>
             <div style={{ background: gold, height: 3 }} />
             <div className="flex h-[141px] items-center gap-3 pl-3 pr-[80px]">
-              <div style={{ width: ID_PHOTO_WIDTH, height: 70, background: "var(--muted)", border: `2px solid ${gold}`, color: ink }} className="grid shrink-0 place-items-center rounded-md text-[26px] font-bold">{initials}</div>
+              <div style={{ width: ID_PHOTO_WIDTH, height: ID_PHOTO_WIDTH, background: "var(--muted)", border: `2px solid ${gold}`, color: ink }} className="grid shrink-0 place-items-center rounded-md text-[26px] font-bold">{initials}</div>
               <div className="min-w-0 space-y-1 leading-tight" style={{ color: "#111" }}>
                 <p style={{ color: ink }} className="text-[13px] font-bold">{name}</p>
                 <Row k="Reg. no." v={st.reg_no} /><Row k="Department" v={deptLabel(st.department)} /><Row k="Class" v={st.academic_years?.name ?? "—"} /><Row k="Enrolled" v={fmtDate(st.enrolled_at)} />
