@@ -173,17 +173,27 @@ export function PublicFooter() {
               {(contacts ?? []).map((c) => {
                 const href = contactHref(c.contact_type, c.info);
                 const label = CONTACT_TYPES.find((t) => t.value === c.contact_type)?.label ?? c.contact_type;
-                const Icon = CONTACT_ICONS[c.contact_type] ?? Mail;
-                const content = <><Icon className="h-5 w-5 shrink-0 text-gold" aria-hidden="true" /><span className="min-w-0 break-words">{c.label || c.info}</span></>;
-                return <li key={c.id}>
-                  {href ? <a href={href} aria-label={`${label}: ${c.label || c.info}`} title={label} target={href.startsWith("http") ? "_blank" : undefined} rel="noreferrer" className="flex items-center gap-3 hover:text-gold">{content}</a> : <div className="flex items-center gap-3" title={label}>{content}</div>}
+                const content = <><span className="text-gold">{label}:</span> <span className="break-words">{c.label || c.info}</span></>;
+                return <li key={c.id} className="min-w-0">
+                  {href ? <a href={href} target={href.startsWith("http") ? "_blank" : undefined} rel="noreferrer" className="hover:text-gold hover:underline">{content}</a> : <span>{content}</span>}
                 </li>;
               })}
             </ul>
           </section>
         </div>
       </div>
-      <div className="border-t border-ink-foreground/10 py-4 text-center text-xs text-ink-foreground/55">© {new Date().getFullYear()} {SCHOOL_NAME}</div>
+      <div className="border-t border-ink-foreground/10 px-4 py-5 text-center text-xs text-ink-foreground/55">
+        <p>© {new Date().getFullYear()} Albani Katsina - <span lang="ar" dir="rtl" className="font-arabic text-sm">مدرسة محمد ناصر الدين الألباني الإسلامية وتحفيظ القرآن</span></p>
+        {!!contacts?.length && <ul className="mt-3 flex flex-wrap items-center justify-center gap-4">
+          {contacts.map((c) => {
+            const href = contactHref(c.contact_type, c.info);
+            const label = CONTACT_TYPES.find((t) => t.value === c.contact_type)?.label ?? c.contact_type;
+            const Icon = CONTACT_ICONS[c.contact_type] ?? Mail;
+            const icon = <Icon className="h-5 w-5 text-gold" aria-hidden="true" />;
+            return <li key={c.id}>{href ? <a href={href} aria-label={`${label}: ${c.label || c.info}`} title={label} target={href.startsWith("http") ? "_blank" : undefined} rel="noreferrer" className="inline-flex rounded-full p-1.5 hover:bg-ink-foreground/10">{icon}</a> : <span title={label} className="inline-flex p-1.5">{icon}</span>}</li>;
+          })}
+        </ul>}
+      </div>
     </footer>
   );
 }
