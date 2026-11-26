@@ -36,6 +36,7 @@ function ChangePassword() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-secondary/40 p-6">
       <form onSubmit={save} className="card-surface w-full max-w-sm space-y-4 p-6">
+        <button type="button" onClick={() => (window.history.length > 1 ? window.history.back() : nav({ to: "/app" }))} className="text-sm font-medium text-primary hover:underline">← Back</button>
         <h1 className="text-2xl font-semibold">Change your password</h1>
         
         <div><Label htmlFor="cur">Current password</Label><Input id="cur" type="password" value={cur} onChange={(e) => setCur(e.target.value)} /></div>

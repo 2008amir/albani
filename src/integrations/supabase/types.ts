@@ -884,6 +884,83 @@ export type Database = {
           },
         ]
       }
+      student_forms: {
+        Row: {
+          address_line1: string
+          address_line2: string | null
+          address_line3: string | null
+          created_at: string
+          date_of_birth: string
+          email: string | null
+          first_name: string
+          guardian_address: string
+          guardian_name: string
+          guardian_phone: string
+          guardian_relationship: string
+          other_name: string | null
+          parent_accepted: boolean
+          parent_undertaking_name: string
+          phone: string
+          second_name: string
+          student_accepted: boolean
+          student_id: string
+          student_undertaking_name: string
+          updated_at: string
+        }
+        Insert: {
+          address_line1: string
+          address_line2?: string | null
+          address_line3?: string | null
+          created_at?: string
+          date_of_birth: string
+          email?: string | null
+          first_name: string
+          guardian_address: string
+          guardian_name: string
+          guardian_phone: string
+          guardian_relationship: string
+          other_name?: string | null
+          parent_accepted?: boolean
+          parent_undertaking_name: string
+          phone: string
+          second_name: string
+          student_accepted?: boolean
+          student_id: string
+          student_undertaking_name: string
+          updated_at?: string
+        }
+        Update: {
+          address_line1?: string
+          address_line2?: string | null
+          address_line3?: string | null
+          created_at?: string
+          date_of_birth?: string
+          email?: string | null
+          first_name?: string
+          guardian_address?: string
+          guardian_name?: string
+          guardian_phone?: string
+          guardian_relationship?: string
+          other_name?: string | null
+          parent_accepted?: boolean
+          parent_undertaking_name?: string
+          phone?: string
+          second_name?: string
+          student_accepted?: boolean
+          student_id?: string
+          student_undertaking_name?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "student_forms_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: true
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       students: {
         Row: {
           academic_year_id: string

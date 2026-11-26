@@ -16,6 +16,9 @@ import { deptLabel, fmtDate, fmtDateTime, fmtMoney, studentName } from "@/lib/sc
 import { setStudentStatus, resetUserPassword } from "@/lib/admin.functions";
 import { useYears } from "@/lib/queries";
 import { useMe, canDo } from "@/lib/me";
+import { formDocumentHtml, openFormDocument, type StudentForm } from "@/lib/student-form";
+import { sanitizeRich } from "@/components/editor/RichContent";
+import { Download } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/app/students/$id")({
   component: () => <RoleGate roles={["admin", "headmaster"]} module="students"><StudentDetail /></RoleGate>,
@@ -113,6 +116,7 @@ function StudentDetail() {
           <ul className="space-y-1 text-sm">{(history?.enr ?? []).map((e: any) => <li key={e.id} className="flex justify-between"><span>{e.academic_years?.name}</span><span className="text-muted-foreground">{fmtDate(e.started_at)} – {e.ended_at ? fmtDate(e.ended_at) : "present"}</span></li>)}</ul>
         </div>
       </div>
+      <ProfileForm studentId={id} regNo={s.reg_no} department={deptLabel(s.department)} />
       <div className="grid gap-6 lg:grid-cols-2">
         <div><h2 className="mb-3 font-semibold">Published results</h2>
           <TableWrap><Table><TableHeader><TableRow><TableHead>Exam</TableHead><TableHead>Year</TableHead><TableHead>Total</TableHead><TableHead>Position</TableHead></TableRow></TableHeader>
@@ -134,6 +138,41 @@ function StudentDetail() {
           <DialogFooter><Button onClick={saveEdit}>Save</Button></DialogFooter>
         </DialogContent>
       </Dialog>
+    </div>
+  );
+}
+
+function ProfileForm({ studentId, regNo, department }: { studentId: string; regNo: string; department: string }) {
+  const { data, isLoading } = useQuery({
+    queryKey: ["student-form", studentId],
+    queryFn: async () => {
+      const [form, rules] = await Promise.all([
+        supabase.from("student_forms").select("*").eq("student_id", studentId).maybeSingle(),
+        supabase.from("site_pages").select("content_html").eq("slug", "school-rules").maybeSingle(),
+      ]);
+      return { form: form.data as StudentForm | null, rules: rules.data?.content_html ?? "" };
+    },
+  });
+  const f = data?.form;
+  const rows: [string, unknown][] = f ? [
+    ["First name", f.first_name], ["Second name", f.second_name], ["Other name", f.other_name], ["Date of birth", fmtDate(f.date_of_birth)], ["Phone", f.phone], ["Email", f.email],
+    ["Parent/guardian", f.guardian_name], ["Guardian phone", f.guardian_phone], ["Relationship", f.guardian_relationship], ["Guardian address", f.guardian_address],
+    ["Address line 1", f.address_line1], ["Address line 2", f.address_line2], ["Address line 3", f.address_line3],
+    ["Parent undertaking", `${f.parent_undertaking_name} — ${f.parent_accepted ? "accepted" : "not accepted"}`], ["Student undertaking", `${f.student_undertaking_name} — ${f.student_accepted ? "accepted" : "not accepted"}`],
+    ["Last updated", fmtDateTime(f.updated_at)],
+  ] : [];
+  const download = () => {
+    if (!f || !data) return;
+    if (!openFormDocument(formDocumentHtml(f, { reg_no: regNo, department, rulesHtml: sanitizeRich(data.rules) }))) toast.error("Allow pop-ups to download the form");
+  };
+  return (
+    <div className="card-surface space-y-3 p-5 text-sm">
+      <h2 className="font-semibold">Profile form</h2>
+      {isLoading ? <Loading /> : !f ? <p className="text-muted-foreground">This student has not filled in the profile form yet.</p> : <>
+        <div className="grid gap-x-6 sm:grid-cols-2">{rows.map(([k, v]) => (
+          <div key={k} className="flex justify-between gap-3 border-b border-border py-2"><span className="text-muted-foreground">{k}</span><span className="text-right font-medium">{(v as string) || "—"}</span></div>))}</div>
+        <Button onClick={download}><Download className="h-4 w-4" />Download form documents</Button>
+      </>}
     </div>
   );
 }

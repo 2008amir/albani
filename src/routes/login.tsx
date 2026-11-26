@@ -36,7 +36,6 @@ function Login() {
   const [sp, setSp] = useState("");
   const [ident, setIdent] = useState("");
   const [pw, setPw] = useState("");
-  const [forgot, setForgot] = useState(false);
 
   const done = () => navigate({ to: "/app" });
   useEffect(() => {
@@ -70,14 +69,6 @@ function Login() {
     } catch (err) { toast.error(err instanceof Error ? err.message : "Sign-in failed"); }
     finally { setBusy(false); }
   };
-  const sendReset = async () => {
-    if (!z.string().email().safeParse(ident).success) { toast.error("Enter your account email above first"); return; }
-    setBusy(true);
-    const { error } = await supabase.auth.resetPasswordForEmail(ident.trim(), { redirectTo: `${window.location.origin}/reset-password` });
-    setBusy(false);
-    if (error) toast.error(error.message); else toast.success("If that email has an account, a reset link has been sent.");
-  };
-
   const isStudent = tab === "student";
 
   return (
@@ -107,13 +98,8 @@ function Login() {
           ) : (
             <form onSubmit={staffLogin} className="mt-6 space-y-4">
               <div><Label htmlFor="id">Email or username</Label><Input id="id" value={ident} onChange={(e) => setIdent(e.target.value)} autoComplete="username" /></div>
-              {!forgot && <div><Label htmlFor="pw">Password</Label><Input id="pw" type="password" value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="current-password" /></div>}
-              {forgot ? (
-                <div className="space-y-2"><Button type="button" className="w-full" disabled={busy} onClick={sendReset}>Send reset link</Button><button type="button" className="text-sm text-primary" onClick={() => setForgot(false)}>Back to sign in</button></div>
-              ) : (
-                <><Button className="w-full" disabled={busy}>{busy && <Loader2 className="h-4 w-4 animate-spin" />}Sign in</Button>
-                <button type="button" className="text-sm text-primary hover:underline" onClick={() => setForgot(true)}>Forgot password?</button></>
-              )}
+              <div><Label htmlFor="pw">Password</Label><Input id="pw" type="password" value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="current-password" /></div>
+              <Button className="w-full" disabled={busy}>{busy && <Loader2 className="h-4 w-4 animate-spin" />}Sign in</Button>
             </form>
           )}
           <div className="mt-8 border-t pt-6 text-center">

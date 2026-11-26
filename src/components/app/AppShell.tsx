@@ -12,6 +12,7 @@ import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Loading } from "@/components/app/bits";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { SCHOOL_NAME, SCHOOL_NAME_AR, deptLabel, fmtDateTime } from "@/lib/school";
 import { cn } from "@/lib/utils";
 
@@ -49,7 +50,8 @@ function navFor(me: Me): NavItem[] {
   return [
     { to: "/app/student", label: "Dashboard", icon: LayoutDashboard },
     { to: "/app/student/results", label: "Results", icon: ClipboardList },
-    { to: "/app/student/fees", label: "Fees / Registration", icon: Wallet },
+    { to: "/app/student/profile", label: "Profile", icon: Contact },
+    { to: "/app/student/fees", label: "School fees", icon: Wallet },
     { to: "/app/student/contact", label: "Contact", icon: Phone },
     { to: "/app/student/news", label: "News", icon: Newspaper },
   ];
@@ -181,14 +183,40 @@ export function AppShell({ children }: { children: ReactNode }) {
             <DropdownMenuContent align="end" className="w-56">
               <DropdownMenuLabel className="truncate">{me.student?.reg_no || me.email}</DropdownMenuLabel>
               <DropdownMenuSeparator />
+              {me.primaryRole === "student" && <DropdownMenuItem asChild><Link to="/app/student/profile"><UserRound className="h-4 w-4" />Profile</Link></DropdownMenuItem>}
               <DropdownMenuItem asChild><Link to="/change-password"><KeyRound className="h-4 w-4" />Change password</Link></DropdownMenuItem>
               <DropdownMenuItem onClick={signOut}><LogOut className="h-4 w-4" />Sign out</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </header>
+        {me.primaryRole === "student" && me.student && <ProfileReminder studentId={me.student.id} onProfile={pathname === "/app/student/profile"} />}
         <main className="portal-content mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8 animate-fade-soft">{children}</main>
       </div>
     </div>
+  );
+}
+
+function ProfileReminder({ studentId, onProfile }: { studentId: string; onProfile: boolean }) {
+  const navigate = useNavigate();
+  const [dismissed, setDismissed] = useState(false);
+  const { data: done } = useQuery({
+    queryKey: ["my-form-done", studentId],
+    queryFn: async () => !!(await supabase.from("student_forms").select("student_id").eq("student_id", studentId).maybeSingle()).data,
+  });
+  const open = done === false && !dismissed && !onProfile;
+  return (
+    <AlertDialog open={open} onOpenChange={(o) => { if (!o) setDismissed(true); }}>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Update your profile</AlertDialogTitle>
+          <AlertDialogDescription>Please complete your profile form so you can download your ID card.</AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>Later</AlertDialogCancel>
+          <AlertDialogAction onClick={() => { setDismissed(true); navigate({ to: "/app/student/profile" }); }}>Update profile</AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   );
 }
 

@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { PublicLayout } from "@/components/public/PublicLayout";
+import { PublicLayout, PortalLink, useSignedIn } from "@/components/public/PublicLayout";
 import { Button } from "@/components/ui/button";
 import { SCHOOL_NAME, SCHOOL_NAME_AR, fmtDate } from "@/lib/school";
 import { cn } from "@/lib/utils";
@@ -35,6 +35,7 @@ function Hero() {
   });
   const photographs = [{ id: "school-entrance", image_url: schoolEntrance.url, caption: "The entrance to Albani Katsina Islamic School and Qur'an Memorisation" }, ...(slides ?? [])];
   const [i, setI] = useState(0);
+  const signedIn = useSignedIn();
   const n = photographs.length;
   useEffect(() => {
     if (n < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -56,7 +57,7 @@ function Hero() {
         <p className="mt-5 max-w-xl text-lg leading-relaxed text-ink-foreground/90">Islamic knowledge, Qur'an memorisation and supporting academic lessons — taught with discipline, care and sincerity.</p>
         <div className="mt-8 flex flex-wrap gap-3">
           <Button asChild size="lg" className="bg-gold text-ink hover:bg-gold/90">
-            <Link to="/login" search={{ tab: "student" }}>Explore <ArrowRight className="h-4 w-4" /></Link>
+            <PortalLink tab="student" signedIn={signedIn}>Explore <ArrowRight className="h-4 w-4" /></PortalLink>
           </Button>
           <Button asChild size="lg" variant="outline" className="border-ink-foreground/40 bg-transparent text-ink-foreground hover:bg-ink-foreground/10 hover:text-ink-foreground"><Link to="/about">About the school</Link></Button>
         </div>

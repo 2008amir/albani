@@ -42,7 +42,7 @@ export function Brand({ light }: { light?: boolean }) {
   );
 }
 
-function useSignedIn() {
+export function useSignedIn() {
   const [signedIn, setSignedIn] = useState(false);
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSignedIn(!!data.session));
@@ -52,7 +52,7 @@ function useSignedIn() {
   return signedIn;
 }
 
-function PortalLink({ tab, signedIn, children, ...rest }: { tab: "staff" | "student"; signedIn: boolean; children: ReactNode } & Omit<React.ComponentProps<"a">, "href" | "children">) {
+export function PortalLink({ tab, signedIn, children, ...rest }: { tab: "staff" | "student"; signedIn: boolean; children: ReactNode } & Omit<React.ComponentProps<"a">, "href" | "children">) {
   return signedIn ? <Link to="/app" {...rest}>{children}</Link> : <Link to="/login" search={{ tab }} {...rest}>{children}</Link>;
 }
 

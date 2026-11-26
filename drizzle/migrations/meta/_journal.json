@@ -43,6 +43,13 @@
       "when": 1795701693517,
       "tag": "0005_fresh_backend_marker",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795708497868,
+      "tag": "0006_student_profile_forms",
+      "breakpoints": true
     }
   ]
 }

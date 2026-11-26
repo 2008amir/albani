@@ -76,10 +76,8 @@ function MyFees() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Fees & registration" subtitle={`${deptLabel(s.department)} department`} />
+      <PageHeader title="School fees" subtitle={`${deptLabel(s.department)} department`} />
       <div className="grid gap-6 lg:grid-cols-2">
-        <Card kind="registration" title="Registration fee" due={Number(reg?.amount ?? 0)} paid={data.student.registration_verified ? Number(reg?.amount ?? 0) : 0}
-          outstanding={data.student.registration_verified ? 0 : Number(reg?.amount ?? 0)} next={data.student.registration_verified ? null : regDeadline?.toISOString()} days={regDays} />
         <Card kind="school" title={`School fee${school ? ` (every ${school.duration_days} days)` : ""}`} due={sum.totalDue} paid={sum.totalPaid} outstanding={sum.outstanding} next={sum.nextDue} days={sum.remainingDays} />
       </div>
       <div>

@@ -1,11 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { LazyRichEditor } from "@/components/editor/LazyRichEditor";
 import { useState } from "react";
 import { z } from "zod";
-import { Plus, Loader2, Copy } from "lucide-react";
+import { Plus, Loader2, Copy, KeyRound, ScrollText } from "lucide-react";
 import { toast } from "sonner";
 import { RoleGate } from "@/components/app/AppShell";
-import { PageHeader, errMsg } from "@/components/app/bits";
+import { PageHeader, errMsg, Confirm } from "@/components/app/bits";
 import { StudentList } from "@/components/app/StudentList";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,7 +15,7 @@ import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { DEPARTMENTS, regPrefix, STUDENT_INITIAL_PASSWORD, type Department } from "@/lib/school";
-import { createStudent } from "@/lib/admin.functions";
+import { createStudent, resetAllStudentPasswords } from "@/lib/admin.functions";
 import { useYears } from "@/lib/queries";
 import { useMe, canDo } from "@/lib/me";
 
@@ -27,10 +29,23 @@ function Students() {
   const nav = Route.useNavigate();
   const { data: me } = useMe();
   const [open, setOpen] = useState(false);
+  const [resetting, setResetting] = useState(false);
+  const resetAll = async () => {
+    setResetting(true);
+    try {
+      const r = await resetAllStudentPasswords();
+      if (r.failed) toast.warning(`${r.done} passwords reset, ${r.failed} failed`); else toast.success(`${r.done} student passwords reset to ${STUDENT_INITIAL_PASSWORD}`);
+    } catch (e) { toast.error(errMsg(e)); } finally { setResetting(false); }
+  };
   return (
     <div>
       <PageHeader title="Students" subtitle="Ordered by registration number"
-        actions={canDo(me, "students", "add") && <Button onClick={() => setOpen(true)}><Plus className="h-4 w-4" />Add student</Button>} />
+        actions={<>
+          {canDo(me, "students", "edit") && <RulesEditor />}
+          {canDo(me, "students", "edit") && <Confirm title="Reset all student passwords?" body={`Are you really sure you want to reset every student's password to the default (${STUDENT_INITIAL_PASSWORD})? This cannot be undone.`} destructive confirmLabel="Reset all" onConfirm={resetAll}
+            trigger={<Button variant="outline" disabled={resetting}>{resetting ? <Loader2 className="h-4 w-4 animate-spin" /> : <KeyRound className="h-4 w-4" />}Reset pass to general</Button>} />}
+          {canDo(me, "students", "add") && <Button onClick={() => setOpen(true)}><Plus className="h-4 w-4" />Add student</Button>}
+        </>} />
       <StudentList status="active" dept={dept} onDept={(d) => nav({ search: { dept: d as Department | undefined } })} />
       <AddStudent open={open} onOpenChange={setOpen} />
     </div>
@@ -88,5 +103,29 @@ function AddStudent({ open, onOpenChange }: { open: boolean; onOpenChange: (o: b
         )}
       </DialogContent>
     </Dialog>
+  );
+}
+
+function RulesEditor() {
+  const [open, setOpen] = useState(false);
+  const [html, setHtml] = useState<string | null>(null);
+  const { data } = useQuery({ queryKey: ["page", "school-rules"], enabled: open, queryFn: async () => (await supabase.from("site_pages").select("content_html").eq("slug", "school-rules").maybeSingle()).data });
+  const save = async () => {
+    const { error } = await supabase.from("site_pages").update({ content_html: html ?? data?.content_html ?? "", updated_at: new Date().toISOString() }).eq("slug", "school-rules");
+    if (error) return toast.error(error.message);
+    toast.success("School rules saved"); setOpen(false);
+  };
+  return (
+    <>
+      <Button variant="outline" onClick={() => { setHtml(null); setOpen(true); }}><ScrollText className="h-4 w-4" />School rules</Button>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="max-w-3xl">
+          <DialogHeader><DialogTitle>School rules</DialogTitle></DialogHeader>
+          <p className="text-sm text-muted-foreground">Students see these rules on their profile form.</p>
+          {data ? <LazyRichEditor value={html ?? data.content_html} onChange={setHtml} /> : <Loader2 className="h-5 w-5 animate-spin" />}
+          <DialogFooter><Button onClick={save}>Save rules</Button></DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }

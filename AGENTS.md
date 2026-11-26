@@ -42,3 +42,5 @@ use the editor.
 - Uploaded homepage photography and branding use CDN asset pointers, with the long-form school story in a separate public component; this keeps media out of source history and the homepage maintainable.
 - Resolve Lovable CDN image paths through `assetUrl` at display time, including rich content, so external hosts use the publicly reachable asset origin without changing private media/proof URLs.
 - Gallery captions store the English title on the first line and Arabic subtitle on following lines; public and admin views split the same field to preserve compatibility with existing photos.
+- Student profile forms live in `student_forms` (one row per student, validated by `studentFormSchema` in `src/lib/student-form.ts`); a missing row drives the portal "update your profile" popup.
+- School rules text is the `site_pages` row with slug `school-rules`, editable by anyone with students:edit.

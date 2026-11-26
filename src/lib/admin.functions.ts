@@ -241,3 +241,22 @@ export const sendFeeReminders = createServerFn({ method: "POST" })
     await audit(context.userId, "send_fee_reminders", "reminders", null, null, { department: data.department, sent, skipped, failed });
     return { sent, skipped, failed, externalChannel: "not_configured" as const };
   });
+
+/** Resets every student account (active or suspended, not graduated) to the general initial password. */
+export const resetAllStudentPasswords = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertCan(context, "students", "edit");
+    const a = await admin();
+    const { data: rows, error } = await a.from("students").select("user_id").neq("status", "graduated").not("user_id", "is", null);
+    if (error) throw new Error(error.message);
+    let done = 0; let failed = 0;
+    const ids = (rows ?? []).map((r: any) => r.user_id as string);
+    for (let i = 0; i < ids.length; i += 10) {
+      const batch = ids.slice(i, i + 10);
+      const res = await Promise.all(batch.map((uid) => a.auth.admin.updateUserById(uid, { password: STUDENT_INITIAL_PASSWORD })));
+      res.forEach((r) => (r.error ? failed++ : done++));
+    }
+    await audit(context.userId, "reset_all_student_passwords", "profiles", null, null, { done, failed });
+    return { done, failed };
+  });
