@@ -96,16 +96,14 @@ function IdCardTab({ st, form }: { st: any; form: any }) {
               <div style={{ color: "#fff" }} className="min-w-0 leading-tight"><p className="text-[13px] font-bold">{SCHOOL_NAME}</p><p dir="rtl" lang="ar" style={{ color: gold }} className="font-arabic text-[8px]">{SCHOOL_NAME_AR}</p></div>
             </div>
             <div style={{ background: gold, height: 3 }} />
-            <div className="flex h-[141px] items-center gap-3 px-3">
-              <div className="flex shrink-0 flex-col items-start gap-1">
-                <div style={{ width: ID_PHOTO_WIDTH, height: 70, background: "var(--muted)", border: `2px solid ${gold}`, color: ink }} className="grid shrink-0 place-items-center rounded-md text-[26px] font-bold">{initials}</div>
-                {qrUrl && <QRCodeSVG value={qrUrl} size={ID_QR_SIZE} level="L" marginSize={4} title={`Student details for ${st.reg_no}`} className="shrink-0" />}
-              </div>
+            <div className="flex h-[141px] items-center gap-3 pl-3 pr-[80px]">
+              <div style={{ width: ID_PHOTO_WIDTH, height: 70, background: "var(--muted)", border: `2px solid ${gold}`, color: ink }} className="grid shrink-0 place-items-center rounded-md text-[26px] font-bold">{initials}</div>
               <div className="min-w-0 space-y-1 leading-tight" style={{ color: "#111" }}>
                 <p style={{ color: ink }} className="text-[13px] font-bold">{name}</p>
                 <Row k="Reg. no." v={st.reg_no} /><Row k="Department" v={deptLabel(st.department)} /><Row k="Class" v={st.academic_years?.name ?? "—"} /><Row k="Enrolled" v={fmtDate(st.enrolled_at)} />
               </div>
             </div>
+            {qrUrl && <QRCodeSVG value={qrUrl} size={ID_QR_SIZE} level="L" marginSize={4} title={`Student details for ${st.reg_no}`} className="absolute bottom-6 right-3" />}
             <div style={{ background: ink, color: "#fff" }} className="absolute inset-x-0 bottom-0 py-1 text-center text-[8px] font-semibold tracking-[0.3em]">STUDENT IDENTITY CARD</div>
           </div>
         </Scaled></div>
