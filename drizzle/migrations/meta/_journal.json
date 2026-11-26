@@ -57,6 +57,13 @@
       "when": 1795711044468,
       "tag": "0007_fees_start_after_cycle_exams_staff_only",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1795712480415,
+      "tag": "0008_public_student_qr_lookup",
+      "breakpoints": true
     }
   ]
 }

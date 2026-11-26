@@ -23,6 +23,7 @@ import { Route as NewsIndexRouteImport } from './routes/news.index'
 import { Route as NewsIdRouteImport } from './routes/news.$id'
 import { Route as ProgrammesIndexRouteImport } from './routes/programmes.index'
 import { Route as ProgrammesIdRouteImport } from './routes/programmes.$id'
+import { Route as QrRegnoRouteImport } from './routes/qr.$regno'
 import { Route as AuthenticatedAppIndexRouteImport } from './routes/_authenticated/app.index'
 import { Route as AuthenticatedAppAcademicYearsRouteImport } from './routes/_authenticated/app.academic-years'
 import { Route as AuthenticatedAppContactsRouteImport } from './routes/_authenticated/app.contacts'
@@ -127,6 +128,11 @@ const ProgrammesIndexRoute = ProgrammesIndexRouteImport.update({
 const ProgrammesIdRoute = ProgrammesIdRouteImport.update({
   id: '/programmes/$id',
   path: '/programmes/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const QrRegnoRoute = QrRegnoRouteImport.update({
+  id: '/qr/$regno',
+  path: '/qr/$regno',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAppIndexRoute = AuthenticatedAppIndexRouteImport.update({
@@ -345,6 +351,7 @@ export interface FileRoutesByFullPath {
   '/change-password': typeof AuthenticatedChangePasswordRoute
   '/news/$id': typeof NewsIdRoute
   '/programmes/$id': typeof ProgrammesIdRoute
+  '/qr/$regno': typeof QrRegnoRoute
   '/news/': typeof NewsIndexRoute
   '/programmes/': typeof ProgrammesIndexRoute
   '/app/academic-years': typeof AuthenticatedAppAcademicYearsRoute
@@ -394,6 +401,7 @@ export interface FileRoutesByTo {
   '/change-password': typeof AuthenticatedChangePasswordRoute
   '/news/$id': typeof NewsIdRoute
   '/programmes/$id': typeof ProgrammesIdRoute
+  '/qr/$regno': typeof QrRegnoRoute
   '/news': typeof NewsIndexRoute
   '/programmes': typeof ProgrammesIndexRoute
   '/app/academic-years': typeof AuthenticatedAppAcademicYearsRoute
@@ -446,6 +454,7 @@ export interface FileRoutesById {
   '/_authenticated/change-password': typeof AuthenticatedChangePasswordRoute
   '/news/$id': typeof NewsIdRoute
   '/programmes/$id': typeof ProgrammesIdRoute
+  '/qr/$regno': typeof QrRegnoRoute
   '/news/': typeof NewsIndexRoute
   '/programmes/': typeof ProgrammesIndexRoute
   '/_authenticated/app/academic-years': typeof AuthenticatedAppAcademicYearsRoute
@@ -498,6 +507,7 @@ export interface FileRouteTypes {
     | '/change-password'
     | '/news/$id'
     | '/programmes/$id'
+    | '/qr/$regno'
     | '/news/'
     | '/programmes/'
     | '/app/academic-years'
@@ -547,6 +557,7 @@ export interface FileRouteTypes {
     | '/change-password'
     | '/news/$id'
     | '/programmes/$id'
+    | '/qr/$regno'
     | '/news'
     | '/programmes'
     | '/app/academic-years'
@@ -598,6 +609,7 @@ export interface FileRouteTypes {
     | '/_authenticated/change-password'
     | '/news/$id'
     | '/programmes/$id'
+    | '/qr/$regno'
     | '/news/'
     | '/programmes/'
     | '/_authenticated/app/academic-years'
@@ -648,6 +660,7 @@ export interface RootRouteChildren {
   StaffRoute: typeof StaffRoute
   NewsIdRoute: typeof NewsIdRoute
   ProgrammesIdRoute: typeof ProgrammesIdRoute
+  QrRegnoRoute: typeof QrRegnoRoute
   NewsIndexRoute: typeof NewsIndexRoute
   ProgrammesIndexRoute: typeof ProgrammesIndexRoute
   ApiPublicMediaSplatRoute: typeof ApiPublicMediaSplatRoute
@@ -751,6 +764,13 @@ declare module '@tanstack/react-router' {
       path: '/programmes/$id'
       fullPath: '/programmes/$id'
       preLoaderRoute: typeof ProgrammesIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/qr/$regno': {
+      id: '/qr/$regno'
+      path: '/qr/$regno'
+      fullPath: '/qr/$regno'
+      preLoaderRoute: typeof QrRegnoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/app/': {
@@ -1103,6 +1123,7 @@ const rootRouteChildren: RootRouteChildren = {
   StaffRoute: StaffRoute,
   NewsIdRoute: NewsIdRoute,
   ProgrammesIdRoute: ProgrammesIdRoute,
+  QrRegnoRoute: QrRegnoRoute,
   NewsIndexRoute: NewsIndexRoute,
   ProgrammesIndexRoute: ProgrammesIndexRoute,
   ApiPublicMediaSplatRoute: ApiPublicMediaSplatRoute,

@@ -1262,6 +1262,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      student_qr_details: { Args: { _reg_no: string }; Returns: Json }
       teacher_has_dept: {
         Args: { _d: Database["public"]["Enums"]["department"] }
         Returns: boolean

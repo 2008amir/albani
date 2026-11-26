@@ -47,3 +47,4 @@ use the editor.
 - There is one fee type, the recurring school fee, managed on `/app/fees` (`/app/registration-fees` redirects there); the first fee period starts one billing cycle after `enrolled_at`, so new students owe nothing and are hidden from the admin ledger until then.
 - Only `can(uid,'results','add')` (admin/permitted headmaster) may create exams; teachers only pick an open ("Recording started") exam and enter marks.
 - Student PDFs (ID card at ID-1 85.6×53.98mm, multi-page A4 form) are captured from on-page previews via `src/lib/pdf-export.ts`, which lazy-loads jspdf/html2canvas-pro so SSR never imports them.
+- QR student pages use an exact-registration read-only RPC rather than anonymous table access, keeping unrelated profile fields and writes private; card QR links use the current website origin.

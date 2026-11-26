@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { QRCodeSVG } from "qrcode.react";
 import { Download, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -15,6 +16,7 @@ import { exportNodesToPdf, ID_CARD_MM, A4_MM } from "@/lib/pdf-export";
 import { assetUrl } from "@/lib/asset-url";
 import schoolLogo from "@/assets/school-logo.png.asset.json";
 import { useMe } from "@/lib/me";
+import { ID_PHOTO_WIDTH, ID_QR_SIZE, studentQrUrl } from "@/lib/student-qr";
 
 export const Route = createFileRoute("/_authenticated/app/student/documents")({
   head: () => portalHead("ID Card / Form", "Preview and download your student ID card and profile form."),
@@ -26,10 +28,12 @@ const CARD_W = 342, CARD_H = 216, PAGE_W = 794, PAGE_H = 1123;
 
 function Documents() {
   const { data: me } = useMe();
-  const s = me!.student;
+  const s = me?.student;
   const { data, isLoading } = useQuery({
-    queryKey: ["my-documents", s.id],
+    queryKey: ["my-documents", s?.id],
+    enabled: !!s,
     queryFn: async () => {
+      if (!s) return null;
       const [form, rules, student] = await Promise.all([
         supabase.from("student_forms").select("*").eq("student_id", s.id).maybeSingle(),
         supabase.from("site_pages").select("content_html").eq("slug", "school-rules").maybeSingle(),
@@ -38,7 +42,7 @@ function Documents() {
       return { form: form.data, rules: rules.data?.content_html ?? "", student: student.data };
     },
   });
-  if (isLoading || !data) return <Loading />;
+  if (isLoading || !data || !s) return <Loading />;
   const st = data.student ?? s;
   return (
     <div>
@@ -72,10 +76,16 @@ const ink = "var(--ink)", gold = "var(--gold)", paper = "#ffffff";
 
 function IdCardTab({ st, form }: { st: any; form: any }) {
   const front = useRef<HTMLDivElement>(null), back = useRef<HTMLDivElement>(null);
+  const [qrUrl, setQrUrl] = useState("");
+  useEffect(() => { setQrUrl(studentQrUrl(window.location.origin, st.reg_no)); }, [st.reg_no]);
   const { busy, run } = useDownload();
   const name = studentName(st);
   const initials = `${st.first_name?.[0] ?? ""}${st.second_name?.[0] ?? ""}`.toUpperCase();
-  const download = () => run(() => exportNodesToPdf([front.current!, back.current!], { ...ID_CARD_MM, filename: `ID-card-${st.reg_no}.pdf` }));
+  const download = () => {
+    const frontNode = front.current, backNode = back.current;
+    if (!frontNode || !backNode || !qrUrl) return;
+    return run(() => exportNodesToPdf([frontNode, backNode], { ...ID_CARD_MM, filename: `ID-card-${st.reg_no}.pdf` }));
+  };
   return (
     <div className="space-y-6">
       <div className="grid gap-6 lg:grid-cols-2">
@@ -87,12 +97,13 @@ function IdCardTab({ st, form }: { st: any; form: any }) {
             </div>
             <div style={{ background: gold, height: 3 }} />
             <div className="flex gap-3 px-3 pt-3">
-              <div style={{ width: 70, height: 84, background: "var(--muted)", border: `2px solid ${gold}`, color: ink }} className="grid shrink-0 place-items-center rounded-md text-[26px] font-bold">{initials}</div>
+              <div style={{ width: ID_PHOTO_WIDTH, height: 78, background: "var(--muted)", border: `2px solid ${gold}`, color: ink }} className="grid shrink-0 place-items-center rounded-md text-[26px] font-bold">{initials}</div>
               <div className="min-w-0 space-y-1 leading-tight" style={{ color: "#111" }}>
                 <p style={{ color: ink }} className="text-[13px] font-bold">{name}</p>
                 <Row k="Reg. no." v={st.reg_no} /><Row k="Department" v={deptLabel(st.department)} /><Row k="Class" v={st.academic_years?.name ?? "—"} /><Row k="Enrolled" v={fmtDate(st.enrolled_at)} />
               </div>
             </div>
+            {qrUrl && <QRCodeSVG value={qrUrl} size={ID_QR_SIZE} level="L" marginSize={4} title={`Student details for ${st.reg_no}`} className="absolute bottom-[22px] left-[22.5px]" />}
             <div style={{ background: ink, color: "#fff" }} className="absolute inset-x-0 bottom-0 py-1 text-center text-[8px] font-semibold tracking-[0.3em]">STUDENT IDENTITY CARD</div>
           </div>
         </Scaled></div>
@@ -111,7 +122,7 @@ function IdCardTab({ st, form }: { st: any; form: any }) {
         </Scaled></div>
       </div>
       {!form && <p className="text-sm text-muted-foreground">Fill your profile form to show your guardian's details on the back of the card.</p>}
-      <Button onClick={download} disabled={busy}>{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}Download ID card (PDF)</Button>
+      <Button onClick={download} disabled={busy || !qrUrl}>{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}Download ID card (PDF)</Button>
     </div>
   );
 }
