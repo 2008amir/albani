@@ -46,7 +46,7 @@ function navFor(me: Me): NavItem[] {
       { to: "/app/teacher", label: "Dashboard", icon: LayoutDashboard },
       ...depts.map((d) => ({ to: `/app/teacher/results/${d}`, label: `${deptLabel(d)} Results`, icon: ClipboardList })),
       { to: "/app/teacher/history", label: "Result History", icon: History },
-      { to: "/gallery", label: "Photo Gallery", icon: Image },
+      { to: "/app/photos", label: "Photo Gallery", icon: Image },
     ];
   }
   return [
@@ -57,7 +57,7 @@ function navFor(me: Me): NavItem[] {
     { to: "/app/student/fees", label: "School Fee", icon: Wallet },
     { to: "/app/student/contact", label: "Contact", icon: Phone },
     { to: "/app/student/news", label: "News", icon: Newspaper },
-    { to: "/gallery", label: "Photo Gallery", icon: Image },
+    { to: "/app/photos", label: "Photo Gallery", icon: Image },
   ];
 }
 
