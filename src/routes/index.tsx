@@ -125,7 +125,7 @@ function NewsCarousel() {
           </div>
           {news.length > 1 && (
             <div className="mt-5 flex justify-center gap-2">
-              {news.map((n, idx) => <button key={n.id} aria-label={`Go to news ${idx + 1}`} onClick={() => { pause(); api?.scrollTo(idx); }} className={cn("h-2 rounded-full transition-all", idx === sel ? "w-8 bg-primary" : "w-2 bg-border hover:bg-muted-foreground")} />)}
+              {(() => { const total = news.length; if (total <= 4) return news.map((n, idx) => ({ n, idx })); const pos = sel >= total - 1 ? 3 : Math.min(sel, 2); const start = sel - pos; return news.slice(start, start + 4).map((n, i) => ({ n, idx: start + i })); })().map(({ n, idx }) => <button key={n.id} aria-label={`Go to news ${idx + 1}`} onClick={() => { pause(); api?.scrollTo(idx); }} className={cn("h-2 rounded-full transition-all", idx === sel ? "w-8 bg-primary" : "w-2 bg-border hover:bg-muted-foreground")} />)}
             </div>
           )}
         </>
