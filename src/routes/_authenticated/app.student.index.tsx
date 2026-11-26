@@ -25,7 +25,7 @@ function StudentHome() {
       <div className="pattern-geo overflow-hidden rounded-lg p-6 text-ink-foreground sm:p-8">
         <p dir="rtl" lang="ar" className="font-arabic text-lg text-gold">{SCHOOL_NAME_AR}</p>
         <h1 className="mt-3 text-[2.4375rem] font-semibold leading-tight">Welcome, {s.first_name}</h1>
-        <div className="mt-5 grid grid-cols-2 gap-5 text-[1.75rem] leading-snug">
+        <div className="mt-5 grid grid-cols-2 gap-5 text-[1.1667rem] leading-snug">
           {[["Full name", studentName(s)], ["Registration no.", s.reg_no], ["Department", deptLabel(s.department)], ["Subjects", subjects ?? "—"]].map(([k, v]) => (
             <div key={k as string}><p className="text-[0.5em] text-ink-foreground/60">{k}</p><p className="break-words font-semibold">{v}</p></div>))}
         </div>
