@@ -143,7 +143,6 @@ export function AppShell({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!me) return;
     if (me.profile && me.profile.status !== "active") { void signOut(); return; }
-    if (me.profile?.must_change_password) navigate({ to: "/change-password" });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [me]);
 

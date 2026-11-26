@@ -37,7 +37,7 @@ function ChangePassword() {
     <div className="flex min-h-screen items-center justify-center bg-secondary/40 p-6">
       <form onSubmit={save} className="card-surface w-full max-w-sm space-y-4 p-6">
         <h1 className="text-2xl font-semibold">Change your password</h1>
-        {me?.profile?.must_change_password && <p className="text-sm text-muted-foreground">For security, you must set a new password before continuing.</p>}
+        
         <div><Label htmlFor="cur">Current password</Label><Input id="cur" type="password" value={cur} onChange={(e) => setCur(e.target.value)} /></div>
         <div><Label htmlFor="npw">New password</Label><Input id="npw" type="password" value={pw} onChange={(e) => setPw(e.target.value)} /></div>
         <div><Label htmlFor="npw2">Confirm new password</Label><Input id="npw2" type="password" value={pw2} onChange={(e) => setPw2(e.target.value)} /></div>
