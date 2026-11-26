@@ -44,6 +44,7 @@ import { Route as AuthenticatedAppResultsIndexRouteImport } from './routes/_auth
 import { Route as AuthenticatedAppResultsExamIdRouteImport } from './routes/_authenticated/app.results.$examId'
 import { Route as AuthenticatedAppStudentIndexRouteImport } from './routes/_authenticated/app.student.index'
 import { Route as AuthenticatedAppStudentContactRouteImport } from './routes/_authenticated/app.student.contact'
+import { Route as AuthenticatedAppStudentDocumentsRouteImport } from './routes/_authenticated/app.student.documents'
 import { Route as AuthenticatedAppStudentFeesRouteImport } from './routes/_authenticated/app.student.fees'
 import { Route as AuthenticatedAppStudentProfileRouteImport } from './routes/_authenticated/app.student.profile'
 import { Route as AuthenticatedAppStudentResultsRouteImport } from './routes/_authenticated/app.student.results'
@@ -248,6 +249,12 @@ const AuthenticatedAppStudentContactRoute =
     path: '/student/contact',
     getParentRoute: () => AuthenticatedAppRoute,
   } as any)
+const AuthenticatedAppStudentDocumentsRoute =
+  AuthenticatedAppStudentDocumentsRouteImport.update({
+    id: '/student/documents',
+    path: '/student/documents',
+    getParentRoute: () => AuthenticatedAppRoute,
+  } as any)
 const AuthenticatedAppStudentFeesRoute =
   AuthenticatedAppStudentFeesRouteImport.update({
     id: '/student/fees',
@@ -358,6 +365,7 @@ export interface FileRoutesByFullPath {
   '/app/payments/$id': typeof AuthenticatedAppPaymentsIdRoute
   '/app/results/$examId': typeof AuthenticatedAppResultsExamIdRoute
   '/app/student/contact': typeof AuthenticatedAppStudentContactRoute
+  '/app/student/documents': typeof AuthenticatedAppStudentDocumentsRoute
   '/app/student/fees': typeof AuthenticatedAppStudentFeesRoute
   '/app/student/profile': typeof AuthenticatedAppStudentProfileRoute
   '/app/student/results': typeof AuthenticatedAppStudentResultsRoute
@@ -406,6 +414,7 @@ export interface FileRoutesByTo {
   '/app/payments/$id': typeof AuthenticatedAppPaymentsIdRoute
   '/app/results/$examId': typeof AuthenticatedAppResultsExamIdRoute
   '/app/student/contact': typeof AuthenticatedAppStudentContactRoute
+  '/app/student/documents': typeof AuthenticatedAppStudentDocumentsRoute
   '/app/student/fees': typeof AuthenticatedAppStudentFeesRoute
   '/app/student/profile': typeof AuthenticatedAppStudentProfileRoute
   '/app/student/results': typeof AuthenticatedAppStudentResultsRoute
@@ -457,6 +466,7 @@ export interface FileRoutesById {
   '/_authenticated/app/payments/$id': typeof AuthenticatedAppPaymentsIdRoute
   '/_authenticated/app/results/$examId': typeof AuthenticatedAppResultsExamIdRoute
   '/_authenticated/app/student/contact': typeof AuthenticatedAppStudentContactRoute
+  '/_authenticated/app/student/documents': typeof AuthenticatedAppStudentDocumentsRoute
   '/_authenticated/app/student/fees': typeof AuthenticatedAppStudentFeesRoute
   '/_authenticated/app/student/profile': typeof AuthenticatedAppStudentProfileRoute
   '/_authenticated/app/student/results': typeof AuthenticatedAppStudentResultsRoute
@@ -508,6 +518,7 @@ export interface FileRouteTypes {
     | '/app/payments/$id'
     | '/app/results/$examId'
     | '/app/student/contact'
+    | '/app/student/documents'
     | '/app/student/fees'
     | '/app/student/profile'
     | '/app/student/results'
@@ -556,6 +567,7 @@ export interface FileRouteTypes {
     | '/app/payments/$id'
     | '/app/results/$examId'
     | '/app/student/contact'
+    | '/app/student/documents'
     | '/app/student/fees'
     | '/app/student/profile'
     | '/app/student/results'
@@ -606,6 +618,7 @@ export interface FileRouteTypes {
     | '/_authenticated/app/payments/$id'
     | '/_authenticated/app/results/$examId'
     | '/_authenticated/app/student/contact'
+    | '/_authenticated/app/student/documents'
     | '/_authenticated/app/student/fees'
     | '/_authenticated/app/student/profile'
     | '/_authenticated/app/student/results'
@@ -887,6 +900,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAppStudentContactRouteImport
       parentRoute: typeof AuthenticatedAppRoute
     }
+    '/_authenticated/app/student/documents': {
+      id: '/_authenticated/app/student/documents'
+      path: '/student/documents'
+      fullPath: '/app/student/documents'
+      preLoaderRoute: typeof AuthenticatedAppStudentDocumentsRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
     '/_authenticated/app/student/fees': {
       id: '/_authenticated/app/student/fees'
       path: '/student/fees'
@@ -1000,6 +1020,7 @@ interface AuthenticatedAppRouteChildren {
   AuthenticatedAppPaymentsIdRoute: typeof AuthenticatedAppPaymentsIdRoute
   AuthenticatedAppResultsExamIdRoute: typeof AuthenticatedAppResultsExamIdRoute
   AuthenticatedAppStudentContactRoute: typeof AuthenticatedAppStudentContactRoute
+  AuthenticatedAppStudentDocumentsRoute: typeof AuthenticatedAppStudentDocumentsRoute
   AuthenticatedAppStudentFeesRoute: typeof AuthenticatedAppStudentFeesRoute
   AuthenticatedAppStudentProfileRoute: typeof AuthenticatedAppStudentProfileRoute
   AuthenticatedAppStudentResultsRoute: typeof AuthenticatedAppStudentResultsRoute
@@ -1036,6 +1057,7 @@ const AuthenticatedAppRouteChildren: AuthenticatedAppRouteChildren = {
   AuthenticatedAppPaymentsIdRoute: AuthenticatedAppPaymentsIdRoute,
   AuthenticatedAppResultsExamIdRoute: AuthenticatedAppResultsExamIdRoute,
   AuthenticatedAppStudentContactRoute: AuthenticatedAppStudentContactRoute,
+  AuthenticatedAppStudentDocumentsRoute: AuthenticatedAppStudentDocumentsRoute,
   AuthenticatedAppStudentFeesRoute: AuthenticatedAppStudentFeesRoute,
   AuthenticatedAppStudentProfileRoute: AuthenticatedAppStudentProfileRoute,
   AuthenticatedAppStudentResultsRoute: AuthenticatedAppStudentResultsRoute,

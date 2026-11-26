@@ -44,3 +44,6 @@ use the editor.
 - Gallery captions store the English title on the first line and Arabic subtitle on following lines; public and admin views split the same field to preserve compatibility with existing photos.
 - Student profile forms live in `student_forms` (one row per student, validated by `studentFormSchema` in `src/lib/student-form.ts`); a missing row drives the portal "update your profile" popup.
 - School rules text is the `site_pages` row with slug `school-rules`, editable by anyone with students:edit.
+- There is one fee type, the recurring school fee, managed on `/app/fees` (`/app/registration-fees` redirects there); the first fee period starts one billing cycle after `enrolled_at`, so new students owe nothing and are hidden from the admin ledger until then.
+- Only `can(uid,'results','add')` (admin/permitted headmaster) may create exams; teachers only pick an open ("Recording started") exam and enter marks.
+- Student PDFs (ID card at ID-1 85.6×53.98mm, multi-page A4 form) are captured from on-page previews via `src/lib/pdf-export.ts`, which lazy-loads jspdf/html2canvas-pro so SSR never imports them.
