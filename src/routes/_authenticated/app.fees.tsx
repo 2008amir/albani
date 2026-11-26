@@ -7,7 +7,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { RoleGate } from "@/components/app/AppShell";
 import { PageHeader, Loading, ErrorState, EmptyState, TableWrap, StatusBadge, Confirm, errMsg, FilterToolbar, portalHead } from "@/components/app/bits";
 import { PaymentsTable } from "@/components/app/Payments";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { FeeConfigs, AccountDetails } from "@/components/app/FeeSettings";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -18,14 +19,14 @@ import { sendFeeReminders } from "@/lib/admin.functions";
 import { useMe, canDo } from "@/lib/me";
 
 export const Route = createFileRoute("/_authenticated/app/fees")({
-  head: () => portalHead("School fees", "Manage student school fee balances and payment records at Albani Katsina."),
+  head: () => portalHead("School Fee", "Manage student school fee balances and payment records at Albani Katsina."),
   component: () => <RoleGate roles={["admin", "headmaster"]} module="fees"><Fees /></RoleGate>,
 });
 
 function Fees() {
   const { data: me } = useMe();
   const [dept, setDept] = useState<Department>("islamiyya");
-  const [filter, setFilter] = useState<"all" | "paid" | "unpaid" | "awaiting">("all");
+  const [filter, setFilter] = useState<"all" | "paid" | "unpaid">("all");
   const [q, setQ] = useState("");
   const [open, setOpen] = useState<any>(null);
   const [sending, setSending] = useState(false);
@@ -35,7 +36,8 @@ function Fees() {
       await supabase.rpc("refresh_all_fees");
       const { data, error } = await supabase.from("students").select("id, reg_no, first_name, second_name, other_name, fee_periods(*), payments(*)").eq("department", dept).eq("status", "active").order("reg_no");
       if (error) throw error;
-      return (data as any[]).map((s) => ({ ...s, sum: summarize(s.fee_periods) }));
+      // newly enrolled students only appear once their first billing cycle has started
+      return (data as any[]).filter((s) => s.fee_periods?.length).map((s) => ({ ...s, sum: summarize(s.fee_periods) }));
     },
   });
   const rows = (data ?? []).filter((s) => {
@@ -54,14 +56,21 @@ function Fees() {
   };
   return (
     <div>
-      <PageHeader title="School fees" subtitle="Monthly ledger per student — older balances are always cleared first" />
+      <PageHeader title="School Fee" subtitle="Student balances, payments, fee amounts and bank details" />
+      <Tabs defaultValue="students">
+        <TabsList className="mb-4 flex-wrap"><TabsTrigger value="students">Students</TabsTrigger><TabsTrigger value="paid">Paid</TabsTrigger><TabsTrigger value="not">Not received</TabsTrigger><TabsTrigger value="fees">Fee amount</TabsTrigger><TabsTrigger value="details">Payment details</TabsTrigger></TabsList>
+        <TabsContent value="paid"><PaymentsTable kind="school" status="verified" /></TabsContent>
+        <TabsContent value="not"><PaymentsTable kind="school" status="not_received" /></TabsContent>
+        <TabsContent value="fees"><FeeConfigs /></TabsContent>
+        <TabsContent value="details"><AccountDetails /></TabsContent>
+        <TabsContent value="students">
       <Tabs value={dept} onValueChange={(v) => setDept(v as Department)} className="mb-4"><TabsList>{DEPARTMENTS.map((d) => <TabsTrigger key={d.value} value={d.value}>{d.label}</TabsTrigger>)}</TabsList></Tabs>
       <FilterToolbar search={<div className="relative"><Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" /><Input className="pl-9" placeholder="Search name or reg. number" value={q} onChange={(e) => setQ(e.target.value)} /></div>}>
-        <Tabs value={filter} onValueChange={(v) => setFilter(v as any)}><TabsList><TabsTrigger value="all">All</TabsTrigger><TabsTrigger value="paid">Paid</TabsTrigger><TabsTrigger value="unpaid">Not paid</TabsTrigger><TabsTrigger value="awaiting">Awaiting</TabsTrigger></TabsList></Tabs>
+        <Tabs value={filter} onValueChange={(v) => setFilter(v as any)}><TabsList><TabsTrigger value="all">All</TabsTrigger><TabsTrigger value="paid">Paid</TabsTrigger><TabsTrigger value="unpaid">Not paid</TabsTrigger></TabsList></Tabs>
         {filter === "unpaid" && canDo(me, "fees", "edit") && <Confirm title="Send fee reminders?" body="Every student in this department with an outstanding balance receives an in-app notification. Students already reminded today are skipped." confirmLabel="Send reminders" onConfirm={remind}
           trigger={<Button disabled={sending}>{sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <BellRing className="h-4 w-4" />}Send reminder</Button>} />}
       </FilterToolbar>
-      {filter === "awaiting" ? <PaymentsTable kind="school" status="awaiting" /> : isLoading ? <Loading /> : error ? <ErrorState error={error} /> : !rows.length ? <EmptyState title="No students" body="No active students match. Fee periods are created only when the school fee amount is above zero." /> : (
+      {isLoading ? <Loading /> : error ? <ErrorState error={error} /> : !rows.length ? <EmptyState title="No students" body="Students appear here once their first billing cycle after enrolment has started." /> : (
         <TableWrap><Table><TableHeader><TableRow><TableHead>Reg. number</TableHead><TableHead>Student</TableHead><TableHead>Total due</TableHead><TableHead>Paid</TableHead><TableHead>Outstanding</TableHead><TableHead>Next due</TableHead><TableHead>Status</TableHead></TableRow></TableHeader>
           <TableBody>{rows.map((s) => (
             <TableRow key={s.id} className="cursor-pointer" onClick={() => setOpen(s)}>
@@ -70,6 +79,8 @@ function Fees() {
               <TableCell>{fmtDate(s.sum.nextDue)}</TableCell><TableCell><StatusBadge status={s.sum.outstanding <= 0 ? "paid" : s.sum.overdue ? "overdue" : "due"} /></TableCell>
             </TableRow>))}</TableBody></Table></TableWrap>
       )}
+        </TabsContent>
+      </Tabs>
       <Dialog open={!!open} onOpenChange={(o) => !o && setOpen(null)}>
         <DialogContent className="max-w-3xl"><DialogHeader><DialogTitle>{open && `${studentName(open)} — ${open.reg_no}`}</DialogTitle></DialogHeader>
           {open && <div className="space-y-4">

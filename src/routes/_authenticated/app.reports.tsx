@@ -45,10 +45,6 @@ const REPORTS: Record<string, { label: string; run: () => Promise<Report> }> = {
     const rows = (data as any[]).map((s) => ({ s, sum: summarize(s.fee_periods) })).filter((x) => x.sum.outstanding > 0);
     return { title: "Outstanding school fees", cols: ["Reg. number", "Student", "Department", "Unpaid periods", "Outstanding (₦)", "Oldest due"], rows: rows.map(({ s, sum }) => [s.reg_no, studentName(s), deptLabel(s.department), sum.unpaidPeriods, sum.outstanding, fmtDate(sum.nextDue)]) };
   } },
-  registration: { label: "Registration payments", run: async () => {
-    const { data, error } = await supabase.from("payments").select("*, students(reg_no, first_name, second_name, other_name)").eq("kind", "registration").order("submitted_at", { ascending: false }); if (error) throw error;
-    return { title: "Registration payments", cols: ["Submitted", "Reg. number", "Student", "Department", "Amount (₦)", "Status", "Checked"], rows: data.map((p: any) => [fmtDateTime(p.submitted_at), p.students?.reg_no, studentName(p.students), deptLabel(p.department), Number(p.amount), p.status, fmtDateTime(p.verified_at)]) };
-  } },
   graduated: { label: "Graduated students", run: async () => {
     const { data, error } = await supabase.from("students").select("*, academic_years(name)").eq("status", "graduated").order("reg_no"); if (error) throw error;
     return { title: "Graduated students", cols: ["Reg. number", "Name", "Department", "Final year", "Graduated"], rows: data.map((s: any) => [s.reg_no, studentName(s), deptLabel(s.department), s.academic_years?.name, fmtDate(s.graduated_at)]) };

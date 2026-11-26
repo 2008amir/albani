@@ -40,7 +40,7 @@ function Settings() {
 }
 
 const ACTIONS = ["view", "add", "edit", "delete", "publish", "verify"] as const;
-const MODULE_LABEL: Record<string, string> = { dashboard: "Dashboard & reports", teachers: "Teachers & subjects", students: "Students", results: "Results", fees: "School fees", registration_fees: "Registration fees", contacts: "Contacts", suggestions: "Suggestions", staff: "Staff directory", gallery: "Gallery & slides", programmes: "Programmes", news: "News", academic_years: "Academic years" };
+const MODULE_LABEL: Record<string, string> = { dashboard: "Dashboard & reports", teachers: "Teachers & subjects", students: "Students", results: "Results", fees: "School fee", registration_fees: "Registration fees (retired)", contacts: "Contacts", suggestions: "Suggestions", staff: "Staff directory", gallery: "Gallery & slides", programmes: "Programmes", news: "News", academic_years: "Academic years" };
 
 function Permissions() {
   const qc = useQueryClient();

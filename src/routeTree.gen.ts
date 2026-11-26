@@ -33,6 +33,7 @@ import { Route as AuthenticatedAppGraduatedRouteImport } from './routes/_authent
 import { Route as AuthenticatedAppProgrammesRouteImport } from './routes/_authenticated/app.programmes'
 import { Route as AuthenticatedAppRegistrationFeesRouteImport } from './routes/_authenticated/app.registration-fees'
 import { Route as AuthenticatedAppReportsRouteImport } from './routes/_authenticated/app.reports'
+import { Route as AuthenticatedAppSchoolRulesRouteImport } from './routes/_authenticated/app.school-rules'
 import { Route as AuthenticatedAppSettingsRouteImport } from './routes/_authenticated/app.settings'
 import { Route as AuthenticatedAppStaffRouteImport } from './routes/_authenticated/app.staff'
 import { Route as AuthenticatedAppSuggestionsRouteImport } from './routes/_authenticated/app.suggestions'
@@ -183,6 +184,12 @@ const AuthenticatedAppReportsRoute = AuthenticatedAppReportsRouteImport.update({
   path: '/reports',
   getParentRoute: () => AuthenticatedAppRoute,
 } as any)
+const AuthenticatedAppSchoolRulesRoute =
+  AuthenticatedAppSchoolRulesRouteImport.update({
+    id: '/school-rules',
+    path: '/school-rules',
+    getParentRoute: () => AuthenticatedAppRoute,
+  } as any)
 const AuthenticatedAppSettingsRoute =
   AuthenticatedAppSettingsRouteImport.update({
     id: '/settings',
@@ -342,6 +349,7 @@ export interface FileRoutesByFullPath {
   '/app/programmes': typeof AuthenticatedAppProgrammesRoute
   '/app/registration-fees': typeof AuthenticatedAppRegistrationFeesRoute
   '/app/reports': typeof AuthenticatedAppReportsRoute
+  '/app/school-rules': typeof AuthenticatedAppSchoolRulesRoute
   '/app/settings': typeof AuthenticatedAppSettingsRoute
   '/app/staff': typeof AuthenticatedAppStaffRoute
   '/app/suggestions': typeof AuthenticatedAppSuggestionsRoute
@@ -389,6 +397,7 @@ export interface FileRoutesByTo {
   '/app/programmes': typeof AuthenticatedAppProgrammesRoute
   '/app/registration-fees': typeof AuthenticatedAppRegistrationFeesRoute
   '/app/reports': typeof AuthenticatedAppReportsRoute
+  '/app/school-rules': typeof AuthenticatedAppSchoolRulesRoute
   '/app/settings': typeof AuthenticatedAppSettingsRoute
   '/app/staff': typeof AuthenticatedAppStaffRoute
   '/app/suggestions': typeof AuthenticatedAppSuggestionsRoute
@@ -439,6 +448,7 @@ export interface FileRoutesById {
   '/_authenticated/app/programmes': typeof AuthenticatedAppProgrammesRoute
   '/_authenticated/app/registration-fees': typeof AuthenticatedAppRegistrationFeesRoute
   '/_authenticated/app/reports': typeof AuthenticatedAppReportsRoute
+  '/_authenticated/app/school-rules': typeof AuthenticatedAppSchoolRulesRoute
   '/_authenticated/app/settings': typeof AuthenticatedAppSettingsRoute
   '/_authenticated/app/staff': typeof AuthenticatedAppStaffRoute
   '/_authenticated/app/suggestions': typeof AuthenticatedAppSuggestionsRoute
@@ -489,6 +499,7 @@ export interface FileRouteTypes {
     | '/app/programmes'
     | '/app/registration-fees'
     | '/app/reports'
+    | '/app/school-rules'
     | '/app/settings'
     | '/app/staff'
     | '/app/suggestions'
@@ -536,6 +547,7 @@ export interface FileRouteTypes {
     | '/app/programmes'
     | '/app/registration-fees'
     | '/app/reports'
+    | '/app/school-rules'
     | '/app/settings'
     | '/app/staff'
     | '/app/suggestions'
@@ -585,6 +597,7 @@ export interface FileRouteTypes {
     | '/_authenticated/app/programmes'
     | '/_authenticated/app/registration-fees'
     | '/_authenticated/app/reports'
+    | '/_authenticated/app/school-rules'
     | '/_authenticated/app/settings'
     | '/_authenticated/app/staff'
     | '/_authenticated/app/suggestions'
@@ -797,6 +810,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAppReportsRouteImport
       parentRoute: typeof AuthenticatedAppRoute
     }
+    '/_authenticated/app/school-rules': {
+      id: '/_authenticated/app/school-rules'
+      path: '/school-rules'
+      fullPath: '/app/school-rules'
+      preLoaderRoute: typeof AuthenticatedAppSchoolRulesRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
     '/_authenticated/app/settings': {
       id: '/_authenticated/app/settings'
       path: '/settings'
@@ -971,6 +991,7 @@ interface AuthenticatedAppRouteChildren {
   AuthenticatedAppProgrammesRoute: typeof AuthenticatedAppProgrammesRoute
   AuthenticatedAppRegistrationFeesRoute: typeof AuthenticatedAppRegistrationFeesRoute
   AuthenticatedAppReportsRoute: typeof AuthenticatedAppReportsRoute
+  AuthenticatedAppSchoolRulesRoute: typeof AuthenticatedAppSchoolRulesRoute
   AuthenticatedAppSettingsRoute: typeof AuthenticatedAppSettingsRoute
   AuthenticatedAppStaffRoute: typeof AuthenticatedAppStaffRoute
   AuthenticatedAppSuggestionsRoute: typeof AuthenticatedAppSuggestionsRoute
@@ -1006,6 +1027,7 @@ const AuthenticatedAppRouteChildren: AuthenticatedAppRouteChildren = {
   AuthenticatedAppProgrammesRoute: AuthenticatedAppProgrammesRoute,
   AuthenticatedAppRegistrationFeesRoute: AuthenticatedAppRegistrationFeesRoute,
   AuthenticatedAppReportsRoute: AuthenticatedAppReportsRoute,
+  AuthenticatedAppSchoolRulesRoute: AuthenticatedAppSchoolRulesRoute,
   AuthenticatedAppSettingsRoute: AuthenticatedAppSettingsRoute,
   AuthenticatedAppStaffRoute: AuthenticatedAppStaffRoute,
   AuthenticatedAppSuggestionsRoute: AuthenticatedAppSuggestionsRoute,

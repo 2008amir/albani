@@ -50,6 +50,13 @@
       "when": 1795708497868,
       "tag": "0006_student_profile_forms",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1795711044468,
+      "tag": "0007_fees_start_after_cycle_exams_staff_only",
+      "breakpoints": true
     }
   ]
 }

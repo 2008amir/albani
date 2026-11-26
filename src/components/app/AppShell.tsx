@@ -3,7 +3,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   LayoutDashboard, Users, GraduationCap, UserRound, ClipboardList, Wallet, Phone, MessageSquare, Contact, Image, BookOpen,
-  Newspaper, Receipt, CalendarRange, Settings, Bell, LogOut, Menu, KeyRound, FileText, History, School, ArrowUpRight, ChevronRight,
+  Newspaper, Receipt, CalendarRange, Settings, Bell, LogOut, Menu, KeyRound, FileText, History, School, ArrowUpRight, ChevronRight, ScrollText, IdCard,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useMe, canDo, type Me } from "@/lib/me";
@@ -24,8 +24,8 @@ const STAFF_NAV: NavItem[] = [
   { to: "/app/students", label: "Students", icon: UserRound, module: "students" },
   { to: "/app/graduated", label: "Graduated Students", icon: GraduationCap, module: "students" },
   { to: "/app/results", label: "Results", icon: ClipboardList, module: "results" },
-  { to: "/app/fees", label: "Fees", icon: Wallet, module: "fees" },
-  { to: "/app/registration-fees", label: "Registration Fees", icon: Receipt, module: "registration_fees" },
+  { to: "/app/fees", label: "School Fee", icon: Wallet, module: "fees" },
+  { to: "/app/school-rules", label: "School Rules", icon: ScrollText, module: "students" },
   { to: "/app/contacts", label: "Contacts", icon: Phone, module: "contacts" },
   { to: "/app/suggestions", label: "Suggestions", icon: MessageSquare, module: "suggestions" },
   { to: "/app/staff", label: "Staff Directory", icon: Contact, module: "staff" },
@@ -51,7 +51,8 @@ function navFor(me: Me): NavItem[] {
     { to: "/app/student", label: "Dashboard", icon: LayoutDashboard },
     { to: "/app/student/results", label: "Results", icon: ClipboardList },
     { to: "/app/student/profile", label: "Profile", icon: Contact },
-    { to: "/app/student/fees", label: "School fees", icon: Wallet },
+    { to: "/app/student/documents", label: "ID Card / Form", icon: IdCard },
+    { to: "/app/student/fees", label: "School Fee", icon: Wallet },
     { to: "/app/student/contact", label: "Contact", icon: Phone },
     { to: "/app/student/news", label: "News", icon: Newspaper },
   ];
@@ -62,7 +63,7 @@ const ROLE_LABEL = { admin: "Administrator", headmaster: "Headmaster", teacher: 
 function SideNav({ me, onNavigate }: { me: Me; onNavigate?: () => void }) {
   const items = navFor(me);
   const groups = me.primaryRole === "admin" || me.primaryRole === "headmaster" ? [
-    { label: "School", items: items.filter((n) => ["/app/dashboard", "/app/teachers", "/app/students", "/app/graduated", "/app/results", "/app/academic-years"].includes(n.to)) },
+    { label: "School", items: items.filter((n) => ["/app/dashboard", "/app/teachers", "/app/students", "/app/graduated", "/app/school-rules", "/app/results", "/app/academic-years"].includes(n.to)) },
     { label: "Finance", items: items.filter((n) => ["/app/fees", "/app/registration-fees", "/app/reports"].includes(n.to)) },
     { label: "Website", items: items.filter((n) => ["/app/contacts", "/app/suggestions", "/app/staff", "/app/gallery", "/app/programmes", "/app/news"].includes(n.to)) },
     { label: "Administration", items: items.filter((n) => n.to === "/app/settings") },
