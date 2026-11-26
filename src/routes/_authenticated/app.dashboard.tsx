@@ -53,10 +53,10 @@ function Dashboard() {
       <p className="relative mb-4 font-serif text-xl font-semibold text-ink-foreground">At a glance</p>
       <div className="relative grid grid-cols-2 gap-3 lg:grid-cols-4">
         {cards.map((c) => (
-          <Link key={c.k} to={c.to as any} search={c.search as any} data-tone={c.k.startsWith("TT") ? "teachers" : "students"} className="portal-stat card-surface group min-w-0 p-4 transition-colors hover:bg-accent/30 sm:p-5">
+          <Link key={c.k} to={c.to as any} search={c.search as any} data-tone={c.k.startsWith("TT") ? "teachers" : "students"} className="portal-stat group min-w-0 rounded-lg border border-ink-foreground/25 bg-ink-foreground/10 p-4 text-ink-foreground shadow-lg backdrop-blur-md transition-colors hover:bg-background hover:text-foreground sm:p-5">
             <div className="flex items-center justify-between">{c.k.startsWith("TT") ? <Users className="h-4 w-4" /> : <GraduationCap className="h-4 w-4" />}<ArrowUpRight className="h-3.5 w-3.5 opacity-40 transition-opacity group-hover:opacity-100" /></div>
             <p className="mt-3 text-3xl font-semibold tabular-nums">{c.v}</p>
-            <p className="mt-1 text-sm text-muted-foreground group-hover:text-primary">{c.label}<span className="sr-only"> ({c.k})</span></p>
+            <p className="mt-1 text-sm text-ink-foreground/75 group-hover:text-primary">{c.label}<span className="sr-only"> ({c.k})</span></p>
           </Link>
         ))}
       </div>
