@@ -15,6 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useMe } from "@/lib/me";
 import { RELATIONSHIPS, parentPrefix, studentFormSchema, studentPrefix, undertakingHtml } from "@/lib/student-form";
 import { studentPhotoUrl } from "@/lib/student-qr";
+import { PhotoCropDialog } from "@/components/app/PhotoCropDialog";
 
 export const Route = createFileRoute("/_authenticated/app/student/profile")({
   component: () => <RoleGate roles={["student"]}><Profile /></RoleGate>,
@@ -42,16 +43,22 @@ function Profile() {
   const [f, setF] = useState<F | null>(null);
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
-  const uploadPhoto = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const [cropSrc, setCropSrc] = useState<string | null>(null);
+  const uploadPhoto = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
     if (!file.type.startsWith("image/")) return toast.error("Choose an image file");
-    if (file.size > 5 * 1024 * 1024) return toast.error("Photo must be under 5 MB");
+    if (file.size > 10 * 1024 * 1024) return toast.error("Photo must be under 10 MB");
+    setCropSrc(URL.createObjectURL(file));
+  };
+  const closeCrop = () => { if (cropSrc) URL.revokeObjectURL(cropSrc); setCropSrc(null); };
+  const saveCropped = async (file: Blob) => {
+    closeCrop();
+    const ext = "jpg";
     setUploading(true);
-    const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
     const path = `student-photos/${s.id}/${Date.now()}.${ext}`;
-    const up = await supabase.storage.from("media").upload(path, file, { contentType: file.type });
+    const up = await supabase.storage.from("media").upload(path, file, { contentType: "image/jpeg" });
     const rpc = up.error ? null : await supabase.rpc("set_my_photo", { _path: path });
     setUploading(false);
     const err = up.error ?? rpc?.error;
@@ -104,6 +111,7 @@ function Profile() {
               <input type="file" accept="image/*" className="sr-only" onChange={uploadPhoto} disabled={uploading} /></label>
           </Button>
         </div>
+        <PhotoCropDialog src={cropSrc} onCancel={closeCrop} onDone={saveCropped} />
       </section>
       <section className="card-surface space-y-4 p-5">
         <h2 className="font-semibold">Personal information</h2>
