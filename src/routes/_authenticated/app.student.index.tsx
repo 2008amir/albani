@@ -6,6 +6,8 @@ import { Loading } from "@/components/app/bits";
 import { useMyResults } from "@/components/app/StudentResult";
 import { deptLabel, fmtDate, studentName, SCHOOL_NAME_AR } from "@/lib/school";
 import { useMe } from "@/lib/me";
+import { assetUrl } from "@/lib/asset-url";
+import heroImg from "@/assets/quran-classroom.png.asset.json";
 
 export const Route = createFileRoute("/_authenticated/app/student/")({
   component: () => <RoleGate roles={["student"]}><StudentHome /></RoleGate>,
@@ -22,12 +24,16 @@ function StudentHome() {
   const years = [...new Set((results ?? []).map((r: any) => r.exams?.academic_years?.name))];
   return (
     <div className="space-y-6">
-      <div className="pattern-geo overflow-hidden rounded-lg p-6 text-ink-foreground sm:p-8">
+      <div className="relative overflow-hidden rounded-lg p-6 text-ink-foreground sm:p-8">
+        <img src={assetUrl(heroImg.url)} alt="" className="absolute inset-0 h-full w-full object-cover" />
+        <div className="absolute inset-0 bg-linear-to-r from-ink via-ink/85 to-ink/50" />
+        <div className="relative">
         <p dir="rtl" lang="ar" className="font-arabic text-lg text-gold">{SCHOOL_NAME_AR}</p>
         <h1 className="mt-3 text-[2.4375rem] font-semibold leading-tight">Welcome, {s.first_name}</h1>
         <div className="mt-5 grid grid-cols-2 gap-5 text-[1.1667rem] leading-snug">
           {[["Full name", studentName(s)], ["Registration no.", s.reg_no], ["Department", deptLabel(s.department)], ["Subjects", subjects ?? "—"]].map(([k, v]) => (
             <div key={k as string}><p className="text-[0.5em] text-ink-foreground/60">{k}</p><p className="break-words font-semibold">{v}</p></div>))}
+        </div>
         </div>
       </div>
       <div>

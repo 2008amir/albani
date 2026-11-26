@@ -6,6 +6,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { RoleGate } from "@/components/app/AppShell";
 import { PageHeader, Loading, ErrorState, portalHead } from "@/components/app/bits";
 import { Users, GraduationCap, ArrowUpRight } from "lucide-react";
+import { assetUrl } from "@/lib/asset-url";
+import heroImg from "@/assets/courtyard-gathering.png.asset.json";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export const Route = createFileRoute("/_authenticated/app/dashboard")({
@@ -45,7 +47,11 @@ function Dashboard() {
   return (
     <div>
       <PageHeader title="School overview" subtitle="Students, teachers and enrolment" />
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="relative overflow-hidden rounded-xl p-4 sm:p-6">
+      <img src={assetUrl(heroImg.url)} alt="Students gathered in the school courtyard" className="absolute inset-0 h-full w-full object-cover" />
+      <div className="absolute inset-0 bg-ink/70" />
+      <p className="relative mb-4 font-serif text-xl font-semibold text-ink-foreground">At a glance</p>
+      <div className="relative grid grid-cols-2 gap-3 lg:grid-cols-4">
         {cards.map((c) => (
           <Link key={c.k} to={c.to as any} search={c.search as any} data-tone={c.k.startsWith("TT") ? "teachers" : "students"} className="portal-stat card-surface group min-w-0 p-4 transition-colors hover:bg-accent/30 sm:p-5">
             <div className="flex items-center justify-between">{c.k.startsWith("TT") ? <Users className="h-4 w-4" /> : <GraduationCap className="h-4 w-4" />}<ArrowUpRight className="h-3.5 w-3.5 opacity-40 transition-opacity group-hover:opacity-100" /></div>
@@ -53,6 +59,7 @@ function Dashboard() {
             <p className="mt-1 text-sm text-muted-foreground group-hover:text-primary">{c.label}<span className="sr-only"> ({c.k})</span></p>
           </Link>
         ))}
+      </div>
       </div>
       <div className="mt-8 grid gap-8 xl:grid-cols-2">
         <section className="min-w-0 border-t border-border pt-5">
