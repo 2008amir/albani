@@ -40,6 +40,7 @@ import { Route as AuthenticatedAppSettingsRouteImport } from './routes/_authenti
 import { Route as AuthenticatedAppStaffRouteImport } from './routes/_authenticated/app.staff'
 import { Route as AuthenticatedAppSuggestionsRouteImport } from './routes/_authenticated/app.suggestions'
 import { Route as AuthenticatedAppUndertakingFormRouteImport } from './routes/_authenticated/app.undertaking-form'
+import { Route as ApiPublicPortalActionsRouteImport } from './routes/api/public/portal-actions'
 import { Route as ApiPublicPushDispatchRouteImport } from './routes/api/public/push-dispatch'
 import { Route as AuthenticatedAppNewsIndexRouteImport } from './routes/_authenticated/app.news.index'
 import { Route as AuthenticatedAppNewsIdRouteImport } from './routes/_authenticated/app.news.$id'
@@ -228,6 +229,11 @@ const AuthenticatedAppUndertakingFormRoute =
     path: '/undertaking-form',
     getParentRoute: () => AuthenticatedAppRoute,
   } as any)
+const ApiPublicPortalActionsRoute = ApiPublicPortalActionsRouteImport.update({
+  id: '/api/public/portal-actions',
+  path: '/api/public/portal-actions',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicPushDispatchRoute = ApiPublicPushDispatchRouteImport.update({
   id: '/api/public/push-dispatch',
   path: '/api/public/push-dispatch',
@@ -388,6 +394,7 @@ export interface FileRoutesByFullPath {
   '/app/staff': typeof AuthenticatedAppStaffRoute
   '/app/suggestions': typeof AuthenticatedAppSuggestionsRoute
   '/app/undertaking-form': typeof AuthenticatedAppUndertakingFormRoute
+  '/api/public/portal-actions': typeof ApiPublicPortalActionsRoute
   '/api/public/push-dispatch': typeof ApiPublicPushDispatchRoute
   '/app/': typeof AuthenticatedAppIndexRoute
   '/app/news/$id': typeof AuthenticatedAppNewsIdRoute
@@ -441,6 +448,7 @@ export interface FileRoutesByTo {
   '/app/staff': typeof AuthenticatedAppStaffRoute
   '/app/suggestions': typeof AuthenticatedAppSuggestionsRoute
   '/app/undertaking-form': typeof AuthenticatedAppUndertakingFormRoute
+  '/api/public/portal-actions': typeof ApiPublicPortalActionsRoute
   '/api/public/push-dispatch': typeof ApiPublicPushDispatchRoute
   '/app': typeof AuthenticatedAppIndexRoute
   '/app/news/$id': typeof AuthenticatedAppNewsIdRoute
@@ -497,6 +505,7 @@ export interface FileRoutesById {
   '/_authenticated/app/staff': typeof AuthenticatedAppStaffRoute
   '/_authenticated/app/suggestions': typeof AuthenticatedAppSuggestionsRoute
   '/_authenticated/app/undertaking-form': typeof AuthenticatedAppUndertakingFormRoute
+  '/api/public/portal-actions': typeof ApiPublicPortalActionsRoute
   '/api/public/push-dispatch': typeof ApiPublicPushDispatchRoute
   '/_authenticated/app/': typeof AuthenticatedAppIndexRoute
   '/_authenticated/app/news/$id': typeof AuthenticatedAppNewsIdRoute
@@ -553,6 +562,7 @@ export interface FileRouteTypes {
     | '/app/staff'
     | '/app/suggestions'
     | '/app/undertaking-form'
+    | '/api/public/portal-actions'
     | '/api/public/push-dispatch'
     | '/app/'
     | '/app/news/$id'
@@ -606,6 +616,7 @@ export interface FileRouteTypes {
     | '/app/staff'
     | '/app/suggestions'
     | '/app/undertaking-form'
+    | '/api/public/portal-actions'
     | '/api/public/push-dispatch'
     | '/app'
     | '/app/news/$id'
@@ -661,6 +672,7 @@ export interface FileRouteTypes {
     | '/_authenticated/app/staff'
     | '/_authenticated/app/suggestions'
     | '/_authenticated/app/undertaking-form'
+    | '/api/public/portal-actions'
     | '/api/public/push-dispatch'
     | '/_authenticated/app/'
     | '/_authenticated/app/news/$id'
@@ -700,6 +712,7 @@ export interface RootRouteChildren {
   QrRegnoRoute: typeof QrRegnoRoute
   NewsIndexRoute: typeof NewsIndexRoute
   ProgrammesIndexRoute: typeof ProgrammesIndexRoute
+  ApiPublicPortalActionsRoute: typeof ApiPublicPortalActionsRoute
   ApiPublicPushDispatchRoute: typeof ApiPublicPushDispatchRoute
   ApiPublicMediaSplatRoute: typeof ApiPublicMediaSplatRoute
 }
@@ -922,6 +935,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/app/undertaking-form'
       preLoaderRoute: typeof AuthenticatedAppUndertakingFormRouteImport
       parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/api/public/portal-actions': {
+      id: '/api/public/portal-actions'
+      path: '/api/public/portal-actions'
+      fullPath: '/api/public/portal-actions'
+      preLoaderRoute: typeof ApiPublicPortalActionsRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/public/push-dispatch': {
       id: '/api/public/push-dispatch'
@@ -1189,6 +1209,7 @@ const rootRouteChildren: RootRouteChildren = {
   QrRegnoRoute: QrRegnoRoute,
   NewsIndexRoute: NewsIndexRoute,
   ProgrammesIndexRoute: ProgrammesIndexRoute,
+  ApiPublicPortalActionsRoute: ApiPublicPortalActionsRoute,
   ApiPublicPushDispatchRoute: ApiPublicPushDispatchRoute,
   ApiPublicMediaSplatRoute: ApiPublicMediaSplatRoute,
 }

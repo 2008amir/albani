@@ -31,8 +31,8 @@ use the editor.
 
 ## Project rules
 - tsconfig relaxes noImplicitReturns, exactOptionalPropertyTypes, noUncheckedIndexedAccess and noPropertyAccessFromIndexSignature: the imported eco-registration editor and the large admin UI are written against standard strict mode.
-- All authorization lives in the database (`public.can(uid, module, action)`, RLS, SECURITY DEFINER RPCs) or in `src/lib/admin.functions.ts` server functions that call `can` first; UI permission checks are cosmetic only.
-- Accounts that need auth-admin APIs (teacher/student/headmaster creation, suspension via ban, password resets) go through server functions; everything else uses the browser client under RLS.
+- All authorization lives in the database (`public.can(uid, module, action)`, RLS, SECURITY DEFINER RPCs) or in `src/routes/api/public/portal-actions.ts`, which verifies the bearer token and calls `can`/`has_role` before privileged work; UI permission checks are cosmetic only.
+- Accounts that need auth-admin APIs (teacher/student/headmaster creation, suspension via ban, password resets) call the Lovable-hosted `/api/public/portal-actions` endpoint through browser-safe wrappers in `src/lib/admin.functions.ts`; Vercel needs no service-role key, and everything else uses the browser client under RLS.
 - New auth users get role from `raw_app_meta_data.initial_role`, defaulting to `student`.
 - Students sign in with reg number mapped to a synthetic email (`studentEmail()` in `src/lib/school.ts`).
 - Website media lives in the private `media` bucket and is served through `/api/public/media/*` (workspace blocks public buckets); payment proofs live in private `payment-proofs` and are read via signed URLs.
