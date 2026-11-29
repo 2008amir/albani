@@ -3,7 +3,7 @@ import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowLeft, ShieldCheck } from "lucide-react";
 import { studentPhotoUrl } from "@/lib/student-qr";
 import { getStudentQrDetails } from "@/lib/student-qr.functions";
-import { SCHOOL_NAME, SCHOOL_NAME_AR, deptLabel, fmtDate } from "@/lib/school";
+import { SCHOOL_NAME, SCHOOL_NAME_AR, deptLabel, fmtDate, REG_NO_RE } from "@/lib/school";
 import { assetUrl } from "@/lib/asset-url";
 import schoolLogo from "@/assets/school-logo.png.asset.json";
 import { Button } from "@/components/ui/button";
@@ -18,7 +18,7 @@ const detailsQuery = (regNo: string) => queryOptions({
 export const Route = createFileRoute("/qr/$regno")({
   head: () => portalHead("Student identity", "Student identity and enrolment details at Albani Katsina."),
   loader: async ({ params, context }) => {
-    if (!/^MAK[EIT]\d{6}$/i.test(params.regno)) throw notFound();
+    if (!REG_NO_RE.test(params.regno.toUpperCase())) throw notFound();
     const student = await context.queryClient.ensureQueryData(detailsQuery(params.regno));
     if (!student) throw notFound();
   },

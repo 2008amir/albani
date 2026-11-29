@@ -29,6 +29,13 @@ export const STUDENT_INITIAL_PASSWORD = "General002";
 export const regPrefix = (d: Department) =>
   d === "extra" ? "MAKE" : d === "islamiyya" ? "MAKI" : "MAKT";
 
+/** Academic-year code: 1 to 3 letters or numbers, e.g. 25, A1 or ABC. */
+export const YEAR_CODE_RE = /^[A-Z0-9]{1,3}$/;
+/** Keeps whatever the user typed inside the year-code rule. */
+export const sanitizeYearCode = (v: string) => v.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 3);
+/** Registration number: department prefix + year code (1-3 letters/numbers) + 4-digit sequence. */
+export const REG_NO_RE = /^MAK[EIT][A-Z0-9]{5,7}$/;
+
 export const fmtMoney = (n: number | string | null | undefined) =>
   "₦" + Number(n ?? 0).toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 export const fmtDate = (d: string | null | undefined) =>

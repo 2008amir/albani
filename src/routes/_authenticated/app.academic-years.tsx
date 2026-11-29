@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { DEPARTMENTS, deptLabel, type Department } from "@/lib/school";
+import { DEPARTMENTS, deptLabel, sanitizeYearCode, YEAR_CODE_RE, type Department } from "@/lib/school";
 import { useYears, useSubjects } from "@/lib/queries";
 import { useMe, canDo } from "@/lib/me";
 
@@ -32,8 +32,8 @@ function Years() {
   const addYear = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!y.name.trim()) return toast.error("Enter a name");
-    if (!/^\d{2}$/.test(y.code)) return toast.error("Code must be two digits, e.g. 25");
-    const { error } = await supabase.from("academic_years").insert({ name: y.name.trim(), code: y.code, sort_order: Number(y.sort_order) || 0 });
+    if (!YEAR_CODE_RE.test(y.code)) return toast.error("Code must be 1-3 letters or numbers, e.g. 25, A1 or ABC");
+    const { error } = await supabase.from("academic_years").insert({ name: y.name.trim(), code_new: y.code, sort_order: Number(y.sort_order) || 0 });
     if (error) return toast.error(error.code === "23505" ? "A year with that name exists" : error.message);
     setY({ name: "", code: "", sort_order: "0" }); qc.invalidateQueries({ queryKey: ["academic-years"] }); toast.success("Academic year added");
   };
@@ -58,19 +58,19 @@ function Years() {
   if (isLoading) return <Loading />;
   return (
     <div className="space-y-8">
-      <PageHeader title="Academic years & subjects" subtitle="Each academic year acts as the class level. Its two-digit code is used in registration numbers." />
+      <PageHeader title="Academic years & subjects" subtitle="Each academic year acts as the class level. Its code, up to 3 letters or numbers, is used in registration numbers." />
       <section className="grid gap-6 lg:grid-cols-3">
         {canEdit && <form onSubmit={addYear} className="card-surface space-y-3 p-5">
           <h2 className="font-semibold">Add academic year</h2>
           <div><Label>Name</Label><Input placeholder="e.g. Year 1 (2025)" value={y.name} onChange={(e) => setY({ ...y, name: e.target.value })} /></div>
-          <div className="grid grid-cols-2 gap-3"><div><Label>Code (YY)</Label><Input maxLength={2} placeholder="25" value={y.code} onChange={(e) => setY({ ...y, code: e.target.value.replace(/\D/g, "") })} /></div>
+          <div className="grid grid-cols-2 gap-3"><div><Label>Code (up to 3 letters/numbers)</Label><Input maxLength={3} placeholder="25 or A1" value={y.code} onChange={(e) => setY({ ...y, code: sanitizeYearCode(e.target.value) })} /></div>
             <div><Label>Order</Label><Input type="number" value={y.sort_order} onChange={(e) => setY({ ...y, sort_order: e.target.value })} /></div></div>
           <Button className="w-full"><Plus className="h-4 w-4" />Add year</Button>
         </form>}
         <div className={canEdit ? "lg:col-span-2" : "lg:col-span-3"}>
           <TableWrap><Table><TableHeader><TableRow><TableHead>Name</TableHead><TableHead>Code</TableHead><TableHead>Order</TableHead><TableHead /></TableRow></TableHeader>
             <TableBody>{!years?.length ? <TableRow><TableCell colSpan={4} className="text-center text-muted-foreground">No academic years yet</TableCell></TableRow> : years.map((yr) => (
-              <TableRow key={yr.id}><TableCell className="font-medium">{yr.name}</TableCell><TableCell className="font-mono">{yr.code}</TableCell><TableCell>{yr.sort_order}</TableCell>
+              <TableRow key={yr.id}><TableCell className="font-medium">{yr.name}</TableCell><TableCell className="font-mono">{yr.code_new}</TableCell><TableCell>{yr.sort_order}</TableCell>
                 <TableCell className="text-right">{canEdit && <Confirm title="Delete this academic year?" destructive confirmLabel="Delete" onConfirm={() => delYear(yr.id)} trigger={<Button size="icon" variant="ghost" aria-label="Delete"><Trash2 className="h-4 w-4" /></Button>} />}</TableCell></TableRow>))}</TableBody></Table></TableWrap>
         </div>
       </section>

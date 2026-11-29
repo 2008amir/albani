@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Brand } from "@/components/public/PublicLayout";
-import { SCHOOL_NAME_AR, studentEmail } from "@/lib/school";
+import { REG_NO_RE, SCHOOL_NAME_AR, studentEmail } from "@/lib/school";
 import { signInWithUsername } from "@/lib/auth.functions";
 
 export const Route = createFileRoute("/login")({
@@ -44,7 +44,7 @@ function Login() {
 
   const studentLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!/^MAK[EIT]\d{6}$/i.test(reg.trim())) { toast.error("Enter a valid registration number, e.g. MAKI250001"); return; }
+    if (!REG_NO_RE.test(reg.trim().toUpperCase())) { toast.error("Enter a valid registration number, e.g. MAKI250001"); return; }
     setBusy(true);
     const { error } = await supabase.auth.signInWithPassword({ email: studentEmail(reg), password: sp });
     setBusy(false);

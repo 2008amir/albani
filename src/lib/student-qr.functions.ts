@@ -4,9 +4,10 @@ import { setResponseHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
 import type { Database } from "@/integrations/supabase/types";
 import type { StudentQrDetails } from "./student-qr";
+import { REG_NO_RE } from "./school";
 
 export const getStudentQrDetails = createServerFn({ method: "GET" })
-  .inputValidator(z.object({ regNo: z.string().trim().toUpperCase().regex(/^MAK[EIT]\d{6}$/) }))
+  .inputValidator(z.object({ regNo: z.string().trim().toUpperCase().regex(REG_NO_RE) }))
   .handler(async ({ data }): Promise<StudentQrDetails | null> => {
     setResponseHeader("Cache-Control", "no-store");
     const key = process.env["SUPABASE_PUBLISHABLE_KEY"] ?? import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;

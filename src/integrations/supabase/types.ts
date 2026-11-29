@@ -17,6 +17,7 @@ export type Database = {
       academic_years: {
         Row: {
           code: string
+          code_new: string
           created_at: string
           id: string
           is_current: boolean
@@ -24,7 +25,8 @@ export type Database = {
           sort_order: number
         }
         Insert: {
-          code: string
+          code?: string
+          code_new: string
           created_at?: string
           id?: string
           is_current?: boolean
@@ -33,6 +35,7 @@ export type Database = {
         }
         Update: {
           code?: string
+          code_new?: string
           created_at?: string
           id?: string
           is_current?: boolean
@@ -597,6 +600,24 @@ export type Database = {
         Relationships: []
       }
       reg_sequences: {
+        Row: {
+          department: Database["public"]["Enums"]["department"]
+          last_value: number
+          year_code: string
+        }
+        Insert: {
+          department: Database["public"]["Enums"]["department"]
+          last_value?: number
+          year_code: string
+        }
+        Update: {
+          department?: Database["public"]["Enums"]["department"]
+          last_value?: number
+          year_code?: string
+        }
+        Relationships: []
+      }
+      reg_sequences_new: {
         Row: {
           department: Database["public"]["Enums"]["department"]
           last_value: number

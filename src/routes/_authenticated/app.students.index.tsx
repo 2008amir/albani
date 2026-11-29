@@ -97,7 +97,7 @@ function AddStudent({ open, onOpenChange }: { open: boolean; onOpenChange: (o: b
             </div>
             {years?.length === 0 && <p className="text-xs text-destructive">Create an academic year first on the Academic Years page.</p>}
             <div><Label>Phone (optional)</Label><Input value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} /></div>
-            <div className="rounded border border-dashed border-border px-3 py-2 text-sm text-muted-foreground">Registration number: <span className="font-mono text-foreground">{f.department && year ? `${regPrefix(f.department)}${year.code}####` : "generated on save"}</span></div>
+            <div className="rounded border border-dashed border-border px-3 py-2 text-sm text-muted-foreground">Registration number: <span className="font-mono text-foreground">{f.department && year ? `${regPrefix(f.department)}${year.code_new}####` : "generated on save"}</span></div>
             <DialogFooter><Button type="submit" disabled={busy}>{busy && <Loader2 className="h-4 w-4 animate-spin" />}Register</Button></DialogFooter>
           </form>
         )}
