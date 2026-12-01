@@ -6,7 +6,7 @@ import { PublicLayout, PageIntro } from "@/components/public/PublicLayout";
 
 export const Route = createFileRoute("/programmes/")({
   staticData: { sitemap: true },
-  head: () => ({ links: [{ rel: "canonical", href: "https://albanikatsina.uk/programmes" }], meta: [{ property: "og:url", content: "https://albanikatsina.uk/programmes" },
+  head: () => ({ links: [{ rel: "canonical", href: "https://www.albanikatsina.uk/programmes" }], meta: [{ property: "og:url", content: "https://www.albanikatsina.uk/programmes" },
     { title: "Programmes — Albani Katsina" }, { name: "description", content: "Programmes offered at Albani Katsina." },
     { property: "og:title", content: "Programmes — Albani Katsina" }, { property: "og:description", content: "Programmes offered at Albani Katsina." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },

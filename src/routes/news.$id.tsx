@@ -5,7 +5,7 @@ import { NewsArticle } from "@/components/public/NewsArticle";
 
 export const Route = createFileRoute("/news/$id")({
   staticData: { sitemap: true },
-  head: ({ params }) => ({ links: [{ rel: "canonical", href: `https://albanikatsina.uk/news/${params.id}` }], meta: [{ property: "og:url", content: `https://albanikatsina.uk/news/${params.id}` },
+  head: ({ params }) => ({ links: [{ rel: "canonical", href: `https://www.albanikatsina.uk/news/${params.id}` }], meta: [{ property: "og:url", content: `https://www.albanikatsina.uk/news/${params.id}` },
     { title: "News article — Albani Katsina" }, { name: "description", content: "Read the full news article from Albani Katsina." },
     { property: "og:title", content: "News article — Albani Katsina" }, { property: "og:description", content: "Read the full news article from Albani Katsina." },
     { property: "og:type", content: "article" }, { name: "twitter:card", content: "summary_large_image" },

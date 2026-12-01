@@ -13,4 +13,4 @@ Allow: /
 User-agent: *
 Allow: /
 
-Sitemap: https://albanikatsina.uk/sitemap.xml
+Sitemap: https://www.albanikatsina.uk/sitemap.xml

@@ -7,7 +7,7 @@ import { SCHOOL_NAME_AR } from "@/lib/school";
 
 export const Route = createFileRoute("/about")({
   staticData: { sitemap: true },
-  head: () => ({ links: [{ rel: "canonical", href: "https://albanikatsina.uk/about" }], meta: [{ property: "og:url", content: "https://albanikatsina.uk/about" },
+  head: () => ({ links: [{ rel: "canonical", href: "https://www.albanikatsina.uk/about" }], meta: [{ property: "og:url", content: "https://www.albanikatsina.uk/about" },
     { title: "About — Albani Katsina" }, { name: "description", content: "History, mission and values of Albani Katsina." },
     { property: "og:title", content: "About — Albani Katsina" }, { property: "og:description", content: "History, mission and values of Albani Katsina." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },

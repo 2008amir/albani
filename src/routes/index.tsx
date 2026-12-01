@@ -14,8 +14,8 @@ import { SchoolStory } from "@/components/public/SchoolStory";
 
 export const Route = createFileRoute("/")({
   staticData: { sitemap: true },
-  head: () => ({ links: [{ rel: "canonical", href: "https://albanikatsina.uk" }],
-    meta: [{ property: "og:url", content: "https://albanikatsina.uk" },
+  head: () => ({ links: [{ rel: "canonical", href: "https://www.albanikatsina.uk" }],
+    meta: [{ property: "og:url", content: "https://www.albanikatsina.uk" },
       { title: "Albani Katsina - islamic and Quran memorization school." },
       {
         name: "description",
