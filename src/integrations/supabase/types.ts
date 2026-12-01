@@ -24,6 +24,7 @@ export type Database = {
           name: string
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           code?: string
           code_new: string
@@ -49,6 +50,7 @@ export type Database = {
           key: string
           value: string
         }
+        ComputedFields: never
         Insert: {
           key: string
           value: string
@@ -70,6 +72,7 @@ export type Database = {
           record_id: string | null
           table_name: string
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_id?: string | null
@@ -102,6 +105,7 @@ export type Database = {
           published: boolean
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           contact_type: string
           created_at?: string
@@ -137,6 +141,7 @@ export type Database = {
           published_by: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           academic_year_id: string
           ca_max?: number
@@ -184,6 +189,7 @@ export type Database = {
           kind: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           amount?: number
           department: Database["public"]["Enums"]["department"]
@@ -212,6 +218,7 @@ export type Database = {
           period_start: string
           student_id: string
         }
+        ComputedFields: never
         Insert: {
           amount_due: number
           amount_paid?: number
@@ -249,6 +256,7 @@ export type Database = {
           published: boolean
           storage_path: string
         }
+        ComputedFields: never
         Insert: {
           caption?: string
           created_at?: string
@@ -274,6 +282,7 @@ export type Database = {
           module: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           action: string
           allowed?: boolean
@@ -298,6 +307,7 @@ export type Database = {
           sort_order: number
           storage_path: string | null
         }
+        ComputedFields: never
         Insert: {
           caption?: string
           created_at?: string
@@ -331,6 +341,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           author_id?: string | null
           content_html?: string
@@ -370,6 +381,7 @@ export type Database = {
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           body?: string
           channel?: string
@@ -404,6 +416,7 @@ export type Database = {
           id: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           account_name?: string
           account_number?: string
@@ -427,6 +440,7 @@ export type Database = {
           id: string
           payment_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           fee_period_id: string
@@ -470,6 +484,7 @@ export type Database = {
           verified_at: string | null
           verified_by: string | null
         }
+        ComputedFields: never
         Insert: {
           amount: number
           department: Database["public"]["Enums"]["department"]
@@ -517,6 +532,7 @@ export type Database = {
           updated_at: string
           username: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email?: string | null
@@ -550,6 +566,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string
@@ -581,6 +598,7 @@ export type Database = {
           p256dh: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           auth: string
           created_at?: string
@@ -599,12 +617,32 @@ export type Database = {
         }
         Relationships: []
       }
+      reg_no_pool: {
+        Row: {
+          department: Database["public"]["Enums"]["department"]
+          seq: number
+          year_code: string
+        }
+        ComputedFields: never
+        Insert: {
+          department: Database["public"]["Enums"]["department"]
+          seq: number
+          year_code: string
+        }
+        Update: {
+          department?: Database["public"]["Enums"]["department"]
+          seq?: number
+          year_code?: string
+        }
+        Relationships: []
+      }
       reg_sequences: {
         Row: {
           department: Database["public"]["Enums"]["department"]
           last_value: number
           year_code: string
         }
+        ComputedFields: never
         Insert: {
           department: Database["public"]["Enums"]["department"]
           last_value?: number
@@ -623,6 +661,7 @@ export type Database = {
           last_value: number
           year_code: string
         }
+        ComputedFields: never
         Insert: {
           department: Database["public"]["Enums"]["department"]
           last_value?: number
@@ -646,6 +685,7 @@ export type Database = {
           sent_on: string
           student_id: string
         }
+        ComputedFields: never
         Insert: {
           channel: string
           created_at?: string
@@ -688,6 +728,7 @@ export type Database = {
           reason: string
           result_item_id: string
         }
+        ComputedFields: never
         Insert: {
           amended_by: string
           created_at?: string
@@ -736,6 +777,7 @@ export type Database = {
           total: number | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           ca?: number | null
           exam?: number | null
@@ -748,7 +790,7 @@ export type Database = {
           subject_position?: number | null
           submitted_at?: string | null
           teacher_id?: string | null
-          total?: number | null
+          total?: never
           updated_at?: string
         }
         Update: {
@@ -763,7 +805,7 @@ export type Database = {
           subject_position?: number | null
           submitted_at?: string | null
           teacher_id?: string | null
-          total?: number | null
+          total?: never
           updated_at?: string
         }
         Relationships: [
@@ -808,6 +850,7 @@ export type Database = {
           subjects_count: number
           total: number
         }
+        ComputedFields: never
         Insert: {
           average: number
           exam_id: string
@@ -852,6 +895,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           content_html?: string
           slug: string
@@ -881,6 +925,7 @@ export type Database = {
           sort_order: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           contact_info?: string | null
           contact_label?: string | null
@@ -919,6 +964,7 @@ export type Database = {
           started_at: string
           student_id: string
         }
+        ComputedFields: never
         Insert: {
           academic_year_id: string
           ended_at?: string | null
@@ -973,6 +1019,7 @@ export type Database = {
           student_undertaking_name: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           address_line1: string
           address_line2?: string | null
@@ -1046,6 +1093,7 @@ export type Database = {
           updated_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           academic_year_id: string
           created_at?: string
@@ -1100,6 +1148,7 @@ export type Database = {
           id: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           academic_year_id?: string | null
           created_at?: string
@@ -1134,6 +1183,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           created_at?: string
@@ -1161,6 +1211,7 @@ export type Database = {
           subject_id: string
           teacher_id: string
         }
+        ComputedFields: never
         Insert: {
           academic_year_id: string
           id?: string
@@ -1202,6 +1253,7 @@ export type Database = {
           department: Database["public"]["Enums"]["department"]
           teacher_id: string
         }
+        ComputedFields: never
         Insert: {
           department: Database["public"]["Enums"]["department"]
           teacher_id: string
@@ -1231,6 +1283,7 @@ export type Database = {
           user_id: string
           username: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -1259,6 +1312,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -1284,7 +1338,8 @@ export type Database = {
         Args: { _action: string; _module: string; _uid: string }
         Returns: boolean
       }
-      dashboard_stats: { Args: never; Returns: Json }
+      dashboard_stats: { Args: Record<PropertyKey, never>; Returns: Json }
+      delete_student_record: { Args: { _student: string }; Returns: Json }
       ensure_fee_periods: { Args: { _student: string }; Returns: undefined }
       exam_completeness: {
         Args: { _exam: string }
@@ -1303,8 +1358,8 @@ export type Database = {
         Returns: boolean
       }
       is_staff: { Args: { _uid: string }; Returns: boolean }
-      my_student_id: { Args: never; Returns: string }
-      my_teacher_id: { Args: never; Returns: string }
+      my_student_id: { Args: Record<PropertyKey, never>; Returns: string }
+      my_teacher_id: { Args: Record<PropertyKey, never>; Returns: string }
       next_reg_no: {
         Args: {
           _dept: Database["public"]["Enums"]["department"]
@@ -1321,8 +1376,8 @@ export type Database = {
         Returns: undefined
       }
       publish_exam: { Args: { _exam: string }; Returns: number }
-      refresh_all_fees: { Args: never; Returns: undefined }
-      refresh_my_fees: { Args: never; Returns: undefined }
+      refresh_all_fees: { Args: Record<PropertyKey, never>; Returns: undefined }
+      refresh_my_fees: { Args: Record<PropertyKey, never>; Returns: undefined }
       reject_payment: {
         Args: { _note: string; _payment: string }
         Returns: undefined

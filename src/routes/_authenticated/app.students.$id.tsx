@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Loader2 } from "lucide-react";
@@ -13,7 +13,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { deptLabel, fmtDate, fmtDateTime, fmtMoney, studentName } from "@/lib/school";
-import { setStudentStatus, resetUserPassword } from "@/lib/admin.functions";
+import { setStudentStatus, resetUserPassword, deleteStudent } from "@/lib/admin.functions";
 import { useYears } from "@/lib/queries";
 import { useMe, canDo } from "@/lib/me";
 import { formDocumentHtml, openFormDocument, type StudentForm } from "@/lib/student-form";
@@ -54,6 +54,7 @@ function StudentDetail() {
   const [promote, setPromote] = useState("");
   const [pw, setPw] = useState("");
   const [busy, setBusy] = useState(false);
+  const navigate = useNavigate();
   const refresh = () => { qc.invalidateQueries({ queryKey: ["student", id] }); qc.invalidateQueries({ queryKey: ["student-history", id] }); qc.invalidateQueries({ queryKey: ["students"] }); };
 
   if (isLoading) return <Loading />;
@@ -63,6 +64,11 @@ function StudentDetail() {
     setBusy(true);
     try { await setStudentStatus({ data: { student_id: id, status: st } }); toast.success(st === "suspended" ? "Student suspended — portal access revoked" : st === "graduated" ? "Student moved to Graduated" : "Student reactivated"); refresh(); }
     catch (e) { toast.error(errMsg(e)); } finally { setBusy(false); }
+  };
+  const doDelete = async () => {
+    setBusy(true);
+    try { const r = await deleteStudent({ data: { student_id: id } }); toast.success(`Student deleted. ${r.reg_no} will go to the next new student.`); qc.invalidateQueries({ queryKey: ["students"] }); navigate({ to: "/app/students" }); }
+    catch (e) { toast.error(errMsg(e)); setBusy(false); }
   };
   const doPromote = async () => {
     if (!promote) return toast.error("Select an academic year");
@@ -96,6 +102,7 @@ function StudentDetail() {
               : <Confirm title="Reactivate this student?" confirmLabel="Reactivate" onConfirm={() => status("active")} trigger={<Button disabled={busy}>Reactivate</Button>} />}
             <Confirm title="Mark as finished (graduated)?" body="The student moves to Graduated Students and loses portal access. All history is preserved. This cannot be undone." confirmLabel="Mark finished" onConfirm={() => status("graduated")} trigger={<Button variant="secondary" disabled={busy}>{busy && <Loader2 className="h-4 w-4 animate-spin" />}Finished</Button>} />
           </>}
+          {canDo(me, "students", "delete") && <Confirm title="Delete this student?" body={`This permanently removes ${studentName(s)}, their sign-in account, fees, payments, results and profile form. Registration number ${s.reg_no} will be given to the next new student in this department and year. This cannot be undone.`} destructive confirmLabel="Delete student" onConfirm={doDelete} trigger={<Button variant="destructive" disabled={busy}>Delete student</Button>} />}
         </>} />
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="card-surface space-y-3 p-5 text-sm">

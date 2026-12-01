@@ -24,6 +24,8 @@ export const createStudentSchema = z.object({
   phone: z.string().trim().max(20).regex(/^[0-9+\s-]*$/, "Invalid phone number").optional().default(""),
 });
 
+export const deleteStudentSchema = z.object({ student_id: z.string().uuid() });
+
 export const setStudentStatusSchema = z.object({
   student_id: z.string().uuid(),
   status: z.enum(["active", "suspended", "graduated"]),
@@ -58,6 +60,7 @@ export const portalActionSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("createTeacher"), data: createTeacherSchema }),
   z.object({ action: z.literal("createStudent"), data: createStudentSchema }),
   z.object({ action: z.literal("setStudentStatus"), data: setStudentStatusSchema }),
+  z.object({ action: z.literal("deleteStudent"), data: deleteStudentSchema }),
   z.object({ action: z.literal("setTeacherActive"), data: setTeacherActiveSchema }),
   z.object({ action: z.literal("resetUserPassword"), data: resetUserPasswordSchema }),
   z.object({ action: z.literal("createHeadmaster"), data: createHeadmasterSchema }),

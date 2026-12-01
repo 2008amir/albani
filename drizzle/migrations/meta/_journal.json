@@ -85,6 +85,13 @@
       "when": 1795967253133,
       "tag": "0011_year_code_three_alphanumeric",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796119400884,
+      "tag": "0012_delete_student_reuse_reg_no",
+      "breakpoints": true
     }
   ]
 }

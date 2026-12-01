@@ -7,6 +7,7 @@ import {
   sendFeeRemindersSchema,
   setHeadmasterStatusSchema,
   setStudentStatusSchema,
+  deleteStudentSchema,
   setTeacherActiveSchema,
 } from "@/lib/portal-actions";
 
@@ -32,6 +33,10 @@ export function createStudent(args: { data: unknown }) {
 
 export function setStudentStatus(args: { data: unknown }) {
   return callPortalAction<{ ok: true }>("setStudentStatus", setStudentStatusSchema.parse(args.data));
+}
+
+export function deleteStudent(args: { data: unknown }) {
+  return callPortalAction<{ reg_no: string }>("deleteStudent", deleteStudentSchema.parse(args.data));
 }
 
 export function setTeacherActive(args: { data: unknown }) {

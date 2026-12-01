@@ -208,6 +208,18 @@ export const Route = createFileRoute("/api/public/portal-actions")({
               return json({ data: { id: student.id, reg_no: regNo } });
             }
 
+            case "deleteStudent": {
+              await assertCan(ctx, "students", "delete");
+              const a = await privileged();
+              const { data: removed, error } = await a.rpc("delete_student_record", { _student: input.data.student_id });
+              if (error || !removed) throw new ActionError(error?.message ?? "Could not delete the student");
+              const r = removed as { user_id: string | null; reg_no: string; photo_path: string | null };
+              if (r.photo_path) await a.storage.from("media").remove([r.photo_path]);
+              if (r.user_id) await a.auth.admin.deleteUser(r.user_id);
+              await audit(userId, "delete_student", "students", input.data.student_id, r, null);
+              return json({ data: { reg_no: r.reg_no } });
+            }
+
             case "setStudentStatus": {
               await assertCan(ctx, "students", "edit");
               const a = await privileged();
