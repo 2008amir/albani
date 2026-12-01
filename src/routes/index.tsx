@@ -15,10 +15,24 @@ import { SchoolStory } from "@/components/public/SchoolStory";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Albani Katsina — Islamic School & Qur'an Memorisation" },
-      { name: "description", content: "Discover Albani Katsina through our school photographs: Islamic studies, Qur'an memorisation, academic support and a community rooted in faith and good character." },
-      { property: "og:title", content: "Albani Katsina — Islamic School & Qur'an Memorisation" },
-      { property: "og:description", content: "Explore our school, Islamiyya, Tahfiz and extra lessons through photographs and the story of our learning community in Katsina." },
+      { title: "Albani Katsina - islamic and Quran memorization school." },
+      {
+        name: "description",
+        content: `Albani Katsina_مدرسة محمد ناصر الدين الألباني الإسلامية وتحفيظ القرآن
+
+The home of Quran and Sunnah.
+
+Islamic knowledge, Qur'an memorisation and supporting academic lessons — taught with discipline, care and sincerity.`,
+      },
+      { property: "og:title", content: "Albani Katsina - islamic and Quran memorization school." },
+      {
+        property: "og:description",
+        content: `Albani Katsina_مدرسة محمد ناصر الدين الألباني الإسلامية وتحفيظ القرآن
+
+The home of Quran and Sunnah.
+
+Islamic knowledge, Qur'an memorisation and supporting academic lessons — taught with discipline, care and sincerity.`,
+      },
       { property: "og:type", content: "website" },
       { property: "og:image", content: assetUrl(schoolEntrance.url) },
       { name: "twitter:image", content: assetUrl(schoolEntrance.url) },

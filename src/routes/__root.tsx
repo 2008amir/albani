@@ -89,10 +89,24 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Albani Katsina" },
-      { name: "description", content: "Albani Katsina — Islamic school and Qur'an memorisation, Katsina." },
-      { property: "og:title", content: "Albani Katsina" },
-      { property: "og:description", content: "Albani Katsina — Islamic school and Qur'an memorisation, Katsina." },
+      { title: "Albani Katsina - islamic and Quran memorization school." },
+      {
+        name: "description",
+        content: `Albani Katsina_مدرسة محمد ناصر الدين الألباني الإسلامية وتحفيظ القرآن
+
+The home of Quran and Sunnah.
+
+Islamic knowledge, Qur'an memorisation and supporting academic lessons — taught with discipline, care and sincerity.`,
+      },
+      { property: "og:title", content: "Albani Katsina - islamic and Quran memorization school." },
+      {
+        property: "og:description",
+        content: `Albani Katsina_مدرسة محمد ناصر الدين الألباني الإسلامية وتحفيظ القرآن
+
+The home of Quran and Sunnah.
+
+Islamic knowledge, Qur'an memorisation and supporting academic lessons — taught with discipline, care and sincerity.`,
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -101,7 +115,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "icon", type: "image/png", href: "/favicon.png" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
