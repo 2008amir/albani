@@ -19,6 +19,7 @@ import { useMe } from "@/lib/me";
 import { ID_PHOTO_WIDTH, ID_QR_SIZE, studentPhotoUrl, studentQrUrl } from "@/lib/student-qr";
 
 export const Route = createFileRoute("/_authenticated/app/student/documents")({
+  staticData: { sitemap: false },
   head: () => portalHead("ID Card / Form", "Preview and download your student ID card and profile form."),
   component: () => <RoleGate roles={["student"]}><Documents /></RoleGate>,
 });

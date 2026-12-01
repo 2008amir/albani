@@ -10,6 +10,7 @@ import { fmtDate } from "@/lib/school";
 import { useMe } from "@/lib/me";
 
 export const Route = createFileRoute("/_authenticated/app/student/results")({
+  staticData: { sitemap: false },
   validateSearch: z.object({ exam: z.string().optional(), all: z.boolean().optional() }),
   component: () => <RoleGate roles={["student"]}><MyResults /></RoleGate>,
 });

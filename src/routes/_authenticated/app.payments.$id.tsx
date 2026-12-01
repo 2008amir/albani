@@ -13,6 +13,7 @@ import { deptLabel, fmtDate, fmtDateTime, fmtMoney, studentName } from "@/lib/sc
 import { useMe, canDo } from "@/lib/me";
 
 export const Route = createFileRoute("/_authenticated/app/payments/$id")({
+  staticData: { sitemap: false },
   component: () => <RoleGate roles={["admin", "headmaster"]}><PaymentDetail /></RoleGate>,
 });
 

@@ -15,6 +15,7 @@ import { deptLabel, fmtDate, studentName, SCHOOL_NAME, SCHOOL_NAME_AR } from "@/
 import { useMe, canDo } from "@/lib/me";
 
 export const Route = createFileRoute("/_authenticated/app/results/$examId")({
+  staticData: { sitemap: false },
   component: () => <RoleGate roles={["admin", "headmaster"]} module="results"><ExamDetail /></RoleGate>,
 });
 

@@ -21,6 +21,7 @@ import { sanitizeRich } from "@/components/editor/RichContent";
 import { Download } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/app/students/$id")({
+  staticData: { sitemap: false },
   component: () => <RoleGate roles={["admin", "headmaster"]} module="students"><StudentDetail /></RoleGate>,
 });
 

@@ -9,7 +9,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useMe } from "@/lib/me";
 
-export const Route = createFileRoute("/_authenticated/change-password")({ component: ChangePassword });
+export const Route = createFileRoute("/_authenticated/change-password")({
+  staticData: { sitemap: false }, component: ChangePassword });
 
 function ChangePassword() {
   const { data: me } = useMe();

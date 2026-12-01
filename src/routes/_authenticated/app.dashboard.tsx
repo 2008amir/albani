@@ -11,6 +11,7 @@ import heroImg from "@/assets/courtyard-gathering.png.asset.json";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export const Route = createFileRoute("/_authenticated/app/dashboard")({
+  staticData: { sitemap: false },
   head: () => portalHead("School dashboard", "Albani Katsina school overview, student enrolment and teacher statistics."),
   component: () => <RoleGate roles={["admin", "headmaster"]} module="dashboard"><Dashboard /></RoleGate>,
 });

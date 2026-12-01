@@ -2,7 +2,8 @@ import { createFileRoute, Navigate } from "@tanstack/react-router";
 import { useMe } from "@/lib/me";
 import { Loading } from "@/components/app/bits";
 
-export const Route = createFileRoute("/_authenticated/app/")({ component: AppHome });
+export const Route = createFileRoute("/_authenticated/app/")({
+  staticData: { sitemap: false }, component: AppHome });
 
 function AppHome() {
   const { data: me } = useMe();

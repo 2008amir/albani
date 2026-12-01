@@ -89,6 +89,7 @@ async function setRole(uid: string, role: "teacher" | "headmaster") {
 }
 
 export const Route = createFileRoute("/api/public/portal-actions")({
+  staticData: { sitemap: false },
   server: {
     handlers: {
       OPTIONS: async () => new Response(null, { status: 204, headers: CORS_HEADERS }),

@@ -18,6 +18,7 @@ import { useYears, useSubjects } from "@/lib/queries";
 import { useMe, canDo } from "@/lib/me";
 
 export const Route = createFileRoute("/_authenticated/app/teachers/$id")({
+  staticData: { sitemap: false },
   component: () => <RoleGate roles={["admin", "headmaster"]} module="teachers"><TeacherDetail /></RoleGate>,
 });
 

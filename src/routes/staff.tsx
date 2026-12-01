@@ -6,7 +6,8 @@ import { PublicLayout, PageIntro } from "@/components/public/PublicLayout";
 import { contactHref } from "@/lib/school";
 
 export const Route = createFileRoute("/staff")({
-  head: () => ({ meta: [
+  staticData: { sitemap: false },
+  head: () => ({ meta: [{ name: "robots", content: "noindex" },
     { title: "Staff Directory — Albani Katsina" }, { name: "description", content: "Teachers and staff of Albani Katsina." },
     { property: "og:title", content: "Staff Directory — Albani Katsina" }, { property: "og:description", content: "Teachers and staff of Albani Katsina." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },

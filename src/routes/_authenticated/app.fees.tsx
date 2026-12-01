@@ -19,6 +19,7 @@ import { sendFeeReminders } from "@/lib/admin.functions";
 import { useMe, canDo } from "@/lib/me";
 
 export const Route = createFileRoute("/_authenticated/app/fees")({
+  staticData: { sitemap: false },
   head: () => portalHead("School Fee", "Manage student school fee balances and payment records at Albani Katsina."),
   component: () => <RoleGate roles={["admin", "headmaster"]} module="fees"><Fees /></RoleGate>,
 });

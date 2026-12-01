@@ -10,6 +10,7 @@ import { assetUrl } from "@/lib/asset-url";
 import heroImg from "@/assets/quran-classroom.png.asset.json";
 
 export const Route = createFileRoute("/_authenticated/app/student/")({
+  staticData: { sitemap: false },
   component: () => <RoleGate roles={["student"]}><StudentHome /></RoleGate>,
 });
 

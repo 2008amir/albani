@@ -12,8 +12,9 @@ import { REG_NO_RE, SCHOOL_NAME_AR, studentEmail } from "@/lib/school";
 import { signInWithUsername } from "@/lib/auth.functions";
 
 export const Route = createFileRoute("/login")({
+  staticData: { sitemap: false },
   validateSearch: z.object({ redirect: z.string().optional(), tab: z.enum(["student", "staff"]).optional() }),
-  head: () => ({ meta: [
+  head: () => ({ meta: [{ name: "robots", content: "noindex" },
     { title: "Portal login — Albani Katsina" }, { name: "description", content: "Sign in to the Albani Katsina school portal." },
     { property: "og:title", content: "Portal login — Albani Katsina" }, { property: "og:description", content: "Sign in to the Albani Katsina school portal." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },

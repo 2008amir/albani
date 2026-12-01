@@ -15,6 +15,7 @@ import { assetUrl } from "@/lib/asset-url";
 import { portalHead } from "@/components/app/bits";
 
 export const Route = createFileRoute("/_authenticated/app/gallery")({
+  staticData: { sitemap: false },
   head: () => portalHead("Photo gallery", "Manage school gallery photographs and bilingual captions."),
   component: () => <RoleGate roles={["admin", "headmaster"]} module="gallery"><GalleryAdmin /></RoleGate>,
 });

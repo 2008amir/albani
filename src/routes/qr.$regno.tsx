@@ -16,6 +16,7 @@ const detailsQuery = (regNo: string) => queryOptions({
 });
 
 export const Route = createFileRoute("/qr/$regno")({
+  staticData: { sitemap: false },
   head: () => portalHead("Student identity", "Student identity and enrolment details at Albani Katsina."),
   loader: async ({ params, context }) => {
     if (!REG_NO_RE.test(params.regno.toUpperCase())) throw notFound();

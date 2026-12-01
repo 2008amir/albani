@@ -20,6 +20,7 @@ import { removeMedia } from "@/lib/media";
 import { useMe, canDo } from "@/lib/me";
 
 export const Route = createFileRoute("/_authenticated/app/staff")({
+  staticData: { sitemap: false },
   component: () => <RoleGate roles={["admin", "headmaster"]} module="staff"><StaffAdmin /></RoleGate>,
 });
 

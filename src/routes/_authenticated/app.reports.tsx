@@ -12,6 +12,7 @@ import { deptLabel, fmtDate, fmtDateTime, studentName, SCHOOL_NAME, SCHOOL_NAME_
 import { summarize } from "@/lib/fees";
 
 export const Route = createFileRoute("/_authenticated/app/reports")({
+  staticData: { sitemap: false },
   head: () => portalHead("Reports", "Generate school record, examination and fee reports for Albani Katsina."),
   component: () => <RoleGate roles={["admin", "headmaster"]} module="dashboard"><Reports /></RoleGate>,
 });

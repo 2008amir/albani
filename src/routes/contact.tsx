@@ -3,7 +3,8 @@ import { PublicLayout, PageIntro } from "@/components/public/PublicLayout";
 import { ContactList } from "@/components/public/ContactList";
 
 export const Route = createFileRoute("/contact")({
-  head: () => ({ meta: [
+  staticData: { sitemap: true },
+  head: () => ({ links: [{ rel: "canonical", href: "https://albanikatsina.lovable.app/contact" }], meta: [{ property: "og:url", content: "https://albanikatsina.lovable.app/contact" },
     { title: "Contact — Albani Katsina" }, { name: "description", content: "Phone, email and social media contacts for Albani Katsina." },
     { property: "og:title", content: "Contact — Albani Katsina" }, { property: "og:description", content: "Phone, email and social media contacts for Albani Katsina." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },

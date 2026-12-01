@@ -6,7 +6,8 @@ import { RichContent } from "@/components/editor/RichContent";
 import { SCHOOL_NAME_AR } from "@/lib/school";
 
 export const Route = createFileRoute("/about")({
-  head: () => ({ meta: [
+  staticData: { sitemap: true },
+  head: () => ({ links: [{ rel: "canonical", href: "https://albanikatsina.lovable.app/about" }], meta: [{ property: "og:url", content: "https://albanikatsina.lovable.app/about" },
     { title: "About — Albani Katsina" }, { name: "description", content: "History, mission and values of Albani Katsina." },
     { property: "og:title", content: "About — Albani Katsina" }, { property: "og:description", content: "History, mission and values of Albani Katsina." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },

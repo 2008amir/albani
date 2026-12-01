@@ -14,6 +14,7 @@ import { useMe, canDo } from "@/lib/me";
 import { parentPrefix, studentPrefix, undertakingHtml } from "@/lib/student-form";
 
 export const Route = createFileRoute("/_authenticated/app/undertaking-form")({
+  staticData: { sitemap: false },
   head: () => portalHead("Undertaking Form", "Edit the parent and student undertakings on the student profile form."),
   component: () => <RoleGate roles={["admin", "headmaster"]} module="students"><UndertakingForm /></RoleGate>,
 });

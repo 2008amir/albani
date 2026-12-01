@@ -18,6 +18,7 @@ import { useMe, canDo } from "@/lib/me";
 import { NewExamDialog } from "@/components/app/NewExamDialog";
 
 export const Route = createFileRoute("/_authenticated/app/results/")({
+  staticData: { sitemap: false },
   head: () => portalHead("Results", "Review examinations and published student results at Albani Katsina."),
   component: () => <RoleGate roles={["admin", "headmaster"]} module="results"><Results /></RoleGate>,
 });

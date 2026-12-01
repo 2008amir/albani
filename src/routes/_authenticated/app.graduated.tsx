@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/app/bits";
 import { StudentList } from "@/components/app/StudentList";
 
 export const Route = createFileRoute("/_authenticated/app/graduated")({
+  staticData: { sitemap: false },
   component: () => <RoleGate roles={["admin", "headmaster"]} module="students"><Graduated /></RoleGate>,
 });
 

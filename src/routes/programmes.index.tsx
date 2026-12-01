@@ -5,7 +5,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { PublicLayout, PageIntro } from "@/components/public/PublicLayout";
 
 export const Route = createFileRoute("/programmes/")({
-  head: () => ({ meta: [
+  staticData: { sitemap: true },
+  head: () => ({ links: [{ rel: "canonical", href: "https://albanikatsina.lovable.app/programmes" }], meta: [{ property: "og:url", content: "https://albanikatsina.lovable.app/programmes" },
     { title: "Programmes — Albani Katsina" }, { name: "description", content: "Programmes offered at Albani Katsina." },
     { property: "og:title", content: "Programmes — Albani Katsina" }, { property: "og:description", content: "Programmes offered at Albani Katsina." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },

@@ -15,6 +15,7 @@ import { deptLabel, gradeFor, studentName, type Department } from "@/lib/school"
 import { useMe } from "@/lib/me";
 
 export const Route = createFileRoute("/_authenticated/app/teacher/results/$dept")({
+  staticData: { sitemap: false },
   head: () => portalHead("Teacher result entry", "Enter and submit assigned student examination marks at Albani Katsina."),
   validateSearch: z.object({ exam: z.string().optional() }),
   component: () => <RoleGate roles={["teacher"]}><DeptGuard /></RoleGate>,

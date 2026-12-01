@@ -16,6 +16,7 @@ import { CONTACT_TYPES, contactHref } from "@/lib/school";
 import { useMe, canDo } from "@/lib/me";
 
 export const Route = createFileRoute("/_authenticated/app/contacts")({
+  staticData: { sitemap: false },
   component: () => <RoleGate roles={["admin", "headmaster"]} module="contacts"><Contacts /></RoleGate>,
 });
 

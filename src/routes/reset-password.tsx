@@ -7,7 +7,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 export const Route = createFileRoute("/reset-password")({
-  head: () => ({ meta: [
+  staticData: { sitemap: false },
+  head: () => ({ meta: [{ name: "robots", content: "noindex" },
     { title: "Reset password — Albani Katsina" }, { name: "description", content: "Choose a new password for your Albani Katsina account." },
     { property: "og:title", content: "Reset password — Albani Katsina" }, { property: "og:description", content: "Choose a new password." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },

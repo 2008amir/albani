@@ -16,6 +16,7 @@ import { summarize } from "@/lib/fees";
 import { useMe } from "@/lib/me";
 
 export const Route = createFileRoute("/_authenticated/app/student/fees")({
+  staticData: { sitemap: false },
   component: () => <RoleGate roles={["student"]}><MyFees /></RoleGate>,
 });
 

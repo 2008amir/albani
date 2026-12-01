@@ -4,6 +4,7 @@ import { buildPushPayload } from "@block65/webcrypto-web-push";
 // Rung by a database trigger when notifications are inserted. Takes no input and returns no data:
 // it only delivers notifications already queued in the database, so an outside caller can do no harm.
 export const Route = createFileRoute("/api/public/push-dispatch")({
+  staticData: { sitemap: false },
   server: {
     handlers: {
       POST: async () => {

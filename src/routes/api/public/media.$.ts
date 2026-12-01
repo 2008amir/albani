@@ -4,6 +4,7 @@ import { createClient } from "@supabase/supabase-js";
 // Serves files from the media bucket (public website pictures only). Payment proofs live in a
 // different bucket and are never served here.
 export const Route = createFileRoute("/api/public/media/$")({
+  staticData: { sitemap: false },
   server: {
     handlers: {
       GET: async ({ params }) => {

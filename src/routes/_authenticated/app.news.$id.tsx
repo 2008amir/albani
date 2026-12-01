@@ -15,6 +15,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useMe, canDo } from "@/lib/me";
 
 export const Route = createFileRoute("/_authenticated/app/news/$id")({
+  staticData: { sitemap: false },
   component: () => <RoleGate roles={["admin", "headmaster"]} module="news"><NewsEditor /></RoleGate>,
 });
 

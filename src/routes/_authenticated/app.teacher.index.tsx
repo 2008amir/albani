@@ -10,6 +10,7 @@ import heroImg from "@/assets/classroom-learning.png.asset.json";
 import { useMe } from "@/lib/me";
 
 export const Route = createFileRoute("/_authenticated/app/teacher/")({
+  staticData: { sitemap: false },
   component: () => <RoleGate roles={["teacher"]}><TeacherHome /></RoleGate>,
 });
 

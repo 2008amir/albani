@@ -18,6 +18,7 @@ import { studentPhotoUrl } from "@/lib/student-qr";
 import { PhotoCropDialog } from "@/components/app/PhotoCropDialog";
 
 export const Route = createFileRoute("/_authenticated/app/student/profile")({
+  staticData: { sitemap: false },
   component: () => <RoleGate roles={["student"]}><Profile /></RoleGate>,
 });
 

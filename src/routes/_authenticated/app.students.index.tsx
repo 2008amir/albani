@@ -20,6 +20,7 @@ import { useYears } from "@/lib/queries";
 import { useMe, canDo } from "@/lib/me";
 
 export const Route = createFileRoute("/_authenticated/app/students/")({
+  staticData: { sitemap: false },
   validateSearch: z.object({ dept: z.enum(["islamiyya", "tahfiz", "extra"]).optional() }),
   component: () => <RoleGate roles={["admin", "headmaster"]} module="students"><Students /></RoleGate>,
 });

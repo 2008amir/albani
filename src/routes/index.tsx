@@ -13,8 +13,9 @@ import schoolEntrance from "@/assets/school-entrance.png.asset.json";
 import { SchoolStory } from "@/components/public/SchoolStory";
 
 export const Route = createFileRoute("/")({
-  head: () => ({
-    meta: [
+  staticData: { sitemap: true },
+  head: () => ({ links: [{ rel: "canonical", href: "https://albanikatsina.lovable.app" }],
+    meta: [{ property: "og:url", content: "https://albanikatsina.lovable.app" },
       { title: "Albani Katsina - islamic and Quran memorization school." },
       {
         name: "description",

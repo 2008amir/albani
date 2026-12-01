@@ -11,6 +11,7 @@ import { deptLabel, fmtDateTime, studentName } from "@/lib/school";
 import { useMe } from "@/lib/me";
 
 export const Route = createFileRoute("/_authenticated/app/teacher/history")({
+  staticData: { sitemap: false },
   component: () => <RoleGate roles={["teacher"]}><History /></RoleGate>,
 });
 

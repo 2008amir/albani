@@ -20,6 +20,7 @@ import { fmtDateTime } from "@/lib/school";
 import { removeMedia } from "@/lib/media";
 
 export const Route = createFileRoute("/_authenticated/app/settings")({
+  staticData: { sitemap: false },
   component: () => <RoleGate roles={["admin"]}><Settings /></RoleGate>,
 });
 
