@@ -4,7 +4,7 @@ import { ContactList } from "@/components/public/ContactList";
 
 export const Route = createFileRoute("/contact")({
   staticData: { sitemap: true },
-  head: () => ({ links: [{ rel: "canonical", href: "https://albanikatsina.lovable.app/contact" }], meta: [{ property: "og:url", content: "https://albanikatsina.lovable.app/contact" },
+  head: () => ({ links: [{ rel: "canonical", href: "https://albanikatsina.uk/contact" }], meta: [{ property: "og:url", content: "https://albanikatsina.uk/contact" },
     { title: "Contact — Albani Katsina" }, { name: "description", content: "Phone, email and social media contacts for Albani Katsina." },
     { property: "og:title", content: "Contact — Albani Katsina" }, { property: "og:description", content: "Phone, email and social media contacts for Albani Katsina." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },

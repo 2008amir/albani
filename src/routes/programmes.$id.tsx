@@ -7,7 +7,7 @@ import { RichContent } from "@/components/editor/RichContent";
 
 export const Route = createFileRoute("/programmes/$id")({
   staticData: { sitemap: true },
-  head: ({ params }) => ({ links: [{ rel: "canonical", href: `https://albanikatsina.lovable.app/programmes/${params.id}` }], meta: [{ property: "og:url", content: `https://albanikatsina.lovable.app/programmes/${params.id}` },
+  head: ({ params }) => ({ links: [{ rel: "canonical", href: `https://albanikatsina.uk/programmes/${params.id}` }], meta: [{ property: "og:url", content: `https://albanikatsina.uk/programmes/${params.id}` },
     { title: "Programme details — Albani Katsina" }, { name: "description", content: "Details of a programme at Albani Katsina." },
     { property: "og:title", content: "Programme details — Albani Katsina" }, { property: "og:description", content: "Details of a programme at Albani Katsina." },
     { property: "og:type", content: "article" }, { name: "twitter:card", content: "summary" },

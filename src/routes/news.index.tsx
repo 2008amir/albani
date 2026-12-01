@@ -4,7 +4,7 @@ import { NewsGrid } from "@/components/public/NewsGrid";
 
 export const Route = createFileRoute("/news/")({
   staticData: { sitemap: true },
-  head: () => ({ links: [{ rel: "canonical", href: "https://albanikatsina.lovable.app/news" }], meta: [{ property: "og:url", content: "https://albanikatsina.lovable.app/news" },
+  head: () => ({ links: [{ rel: "canonical", href: "https://albanikatsina.uk/news" }], meta: [{ property: "og:url", content: "https://albanikatsina.uk/news" },
     { title: "News — Albani Katsina" }, { name: "description", content: "Announcements and news from Albani Katsina." },
     { property: "og:title", content: "News — Albani Katsina" }, { property: "og:description", content: "Announcements and news from Albani Katsina." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },

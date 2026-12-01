@@ -4,7 +4,7 @@ import { GalleryGrid } from "@/components/public/GalleryGrid";
 
 export const Route = createFileRoute("/gallery")({
   staticData: { sitemap: true },
-  head: () => ({ links: [{ rel: "canonical", href: "https://albanikatsina.lovable.app/gallery" }], meta: [{ property: "og:url", content: "https://albanikatsina.lovable.app/gallery" },
+  head: () => ({ links: [{ rel: "canonical", href: "https://albanikatsina.uk/gallery" }], meta: [{ property: "og:url", content: "https://albanikatsina.uk/gallery" },
     { title: "Photo Gallery — Albani Katsina" }, { name: "description", content: "Photographs of school life at Albani Katsina." },
     { property: "og:title", content: "Photo Gallery — Albani Katsina" }, { property: "og:description", content: "Photographs of school life at Albani Katsina." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" },
