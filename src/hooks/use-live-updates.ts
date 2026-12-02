@@ -3,7 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 
-const TABLES = ["news", "exams", "results", "result_items", "payments", "fee_periods", "gallery", "hero_slides", "programmes", "staff", "contacts", "site_pages", "notifications", "students", "student_forms", "suggestions", "teachers", "subjects"];
+const TABLES = ["news", "exams", "results", "result_items", "payments", "fee_periods", "gallery", "hero_slides", "programmes", "staff", "contacts", "site_pages", "notifications", "students", "student_forms", "suggestions", "teachers", "subjects", "headmaster_departments", "payment_accounts", "fee_configs", "teacher_departments", "teacher_assignments"];
 
 /** One app-wide listener: any change the viewer may see refreshes the visible data within a moment. */
 export function useLiveUpdates() {

@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { portalActionSchema } from "@/lib/portal-actions";
-import { studentEmail, STUDENT_INITIAL_PASSWORD } from "@/lib/school";
+import { studentEmail, STUDENT_INITIAL_PASSWORD, type Department } from "@/lib/school";
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
@@ -62,6 +62,22 @@ async function assertCan(ctx: Ctx, module: string, action: string) {
 async function assertAdmin(ctx: Ctx) {
   const { data, error } = await ctx.supabase.rpc("has_role", { _user_id: ctx.userId, _role: "admin" });
   if (error || !data) throw new ActionError("Only administrators can do this.", 403);
+}
+
+async function assertDepartment(ctx: Ctx, department: Department) {
+  const { data, error } = await ctx.supabase.rpc("can_access_department", { _uid: ctx.userId, _department: department });
+  if (error || !data) throw new ActionError("You can only manage your own department.", 403);
+}
+
+async function assertStudent(ctx: Ctx, id: string) {
+  const { data, error } = await ctx.supabase.from("students").select("department").eq("id", id).maybeSingle();
+  if (error || !data) throw new ActionError("Student not found in your department.", 403);
+  await assertDepartment(ctx, data.department);
+}
+
+async function assertTeacher(ctx: Ctx, id: string) {
+  const { data, error } = await ctx.supabase.rpc("headmaster_teacher_access", { _uid: ctx.userId, _teacher: id, _write: true });
+  if (error || !data) throw new ActionError("Only administrators can change a teacher shared with another department.", 403);
 }
 
 async function privileged() {
@@ -125,9 +141,10 @@ export const Route = createFileRoute("/api/public/portal-actions")({
           switch (input.action) {
             case "createTeacher": {
               await assertCan(ctx, "teachers", "add");
+              for (const department of input.data.departments) await assertDepartment(ctx, department);
               const a = await privileged();
               const { data: dupe } = await a.from("teachers").select("id, username, email").or(`username.eq.${input.data.username},email.eq.${input.data.email}`);
-              if (dupe?.length) throw new ActionError(dupe[0]!.username === input.data.username ? "That username is already taken." : "That email is already in use.");
+              if (dupe?.[0]) throw new ActionError(dupe[0].username === input.data.username ? "That username is already taken." : "That email is already in use.");
               const { data: created, error } = await a.auth.admin.createUser({
                 email: input.data.email,
                 password: input.data.password,
@@ -171,6 +188,7 @@ export const Route = createFileRoute("/api/public/portal-actions")({
 
             case "createStudent": {
               await assertCan(ctx, "students", "add");
+              await assertDepartment(ctx, input.data.department);
               const a = await privileged();
               const { data: regNo, error: regError } = await a.rpc("next_reg_no", { _dept: input.data.department, _year: input.data.academic_year_id });
               if (regError || !regNo) throw new ActionError(regError?.message ?? "Could not generate registration number");
@@ -210,6 +228,7 @@ export const Route = createFileRoute("/api/public/portal-actions")({
 
             case "deleteStudent": {
               await assertCan(ctx, "students", "delete");
+              await assertStudent(ctx, input.data.student_id);
               const a = await privileged();
               const { data: removed, error } = await a.rpc("delete_student_record", { _student: input.data.student_id });
               if (error || !removed) throw new ActionError(error?.message ?? "Could not delete the student");
@@ -222,6 +241,7 @@ export const Route = createFileRoute("/api/public/portal-actions")({
 
             case "setStudentStatus": {
               await assertCan(ctx, "students", "edit");
+              await assertStudent(ctx, input.data.student_id);
               const a = await privileged();
               const { data: student } = await a.from("students").select("*").eq("id", input.data.student_id).single();
               if (!student) throw new ActionError("Student not found", 404);
@@ -250,6 +270,7 @@ export const Route = createFileRoute("/api/public/portal-actions")({
 
             case "setTeacherActive": {
               await assertCan(ctx, "teachers", "delete");
+              await assertTeacher(ctx, input.data.teacher_id);
               const a = await privileged();
               const { data: teacher } = await a.from("teachers").select("*").eq("id", input.data.teacher_id).single();
               if (!teacher) throw new ActionError("Teacher not found", 404);
@@ -265,6 +286,17 @@ export const Route = createFileRoute("/api/public/portal-actions")({
               if (input.data.kind === "headmaster") await assertAdmin(ctx);
               else await assertCan(ctx, input.data.kind === "teacher" ? "teachers" : "students", "edit");
               const a = await privileged();
+              const { data: targetRole } = await a.from("user_roles").select("role").eq("user_id", input.data.user_id).eq("role", input.data.kind).maybeSingle();
+              if (!targetRole) throw new ActionError("The account type does not match.", 403);
+              if (input.data.kind === "student") {
+                const { data: student } = await a.from("students").select("id").eq("user_id", input.data.user_id).maybeSingle();
+                if (!student) throw new ActionError("Student not found", 404);
+                await assertStudent(ctx, student.id);
+              } else if (input.data.kind === "teacher") {
+                const { data: teacher } = await a.from("teachers").select("id").eq("user_id", input.data.user_id).maybeSingle();
+                if (!teacher) throw new ActionError("Teacher not found", 404);
+                await assertTeacher(ctx, teacher.id);
+              }
               const { data: isAdmin } = await a.rpc("has_role", { _user_id: input.data.user_id, _role: "admin" });
               if (isAdmin) throw new ActionError("Administrator passwords cannot be reset here.", 403);
               const { error } = await a.auth.admin.updateUserById(input.data.user_id, { password: input.data.password });
@@ -277,6 +309,9 @@ export const Route = createFileRoute("/api/public/portal-actions")({
             case "createHeadmaster": {
               await assertAdmin(ctx);
               const a = await privileged();
+              const { data: assigned, error: assignmentError } = await a.from("headmaster_departments").select("user_id").eq("department", input.data.department).maybeSingle();
+              if (assignmentError) throw new ActionError("Could not check the department assignment.");
+              if (assigned) throw new ActionError("This department already has a headmaster.", 409);
               const { data: created, error } = await a.auth.admin.createUser({
                 email: input.data.email,
                 password: input.data.password,
@@ -287,11 +322,13 @@ export const Route = createFileRoute("/api/public/portal-actions")({
               if (error || !created.user) throw new ActionError(error?.message ?? "Could not create account");
               try {
                 await setRole(created.user.id, "headmaster");
+                const { error } = await a.from("headmaster_departments").insert({ user_id: created.user.id, department: input.data.department });
+                if (error) throw new ActionError(error.code === "23505" ? "This department already has a headmaster." : error.message, 409);
               } catch (error) {
                 await a.auth.admin.deleteUser(created.user.id);
                 throw error;
               }
-              await audit(userId, "create_headmaster", "user_roles", created.user.id, null, { email: input.data.email });
+              await audit(userId, "create_headmaster", "user_roles", created.user.id, null, { email: input.data.email, department: input.data.department });
               return json({ data: { id: created.user.id } });
             }
 
@@ -302,7 +339,8 @@ export const Route = createFileRoute("/api/public/portal-actions")({
               const ids = (roles ?? []).map((role) => role.user_id);
               if (!ids.length) return json({ data: [] });
               const { data: profiles } = await a.from("profiles").select("id, full_name, email, status, created_at").in("id", ids);
-              return json({ data: profiles ?? [] });
+              const { data: assignments } = await a.from("headmaster_departments").select("user_id, department").in("user_id", ids);
+              return json({ data: (profiles ?? []).map((p) => ({ ...p, department: assignments?.find((h) => h.user_id === p.id)?.department ?? null })) });
             }
 
             case "setHeadmasterStatus": {
@@ -317,6 +355,7 @@ export const Route = createFileRoute("/api/public/portal-actions")({
 
             case "sendFeeReminders": {
               await assertCan(ctx, "fees", "edit");
+              await assertDepartment(ctx, input.data.department);
               const a = await privileged();
               const { data: students } = await a.from("students").select("id, user_id, first_name, reg_no").eq("department", input.data.department).eq("status", "active");
               let sent = 0;
@@ -352,7 +391,8 @@ export const Route = createFileRoute("/api/public/portal-actions")({
             case "resetAllStudentPasswords": {
               await assertCan(ctx, "students", "edit");
               const a = await privileged();
-              const { data: rows, error } = await a.from("students").select("user_id").neq("status", "graduated").not("user_id", "is", null);
+              const { data: visible, error } = await ctx.supabase.from("students").select("user_id").neq("status", "graduated").not("user_id", "is", null);
+              const rows = visible;
               if (error) throw new ActionError(error.message);
               let done = 0;
               let failed = 0;

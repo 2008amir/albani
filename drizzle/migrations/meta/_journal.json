@@ -99,6 +99,13 @@
       "when": 1796233089031,
       "tag": "0013_teacher_class_roster",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1796233799231,
+      "tag": "0014_department_payments_and_headmaster_scope",
+      "breakpoints": true
     }
   ]
 }

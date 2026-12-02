@@ -43,6 +43,7 @@ export const resetUserPasswordSchema = z.object({
 });
 
 export const createHeadmasterSchema = z.object({
+  department: departmentSchema,
   full_name: z.string().trim().min(3).max(120),
   email: z.string().trim().toLowerCase().email().max(255),
   password: z.string().min(8).max(72),

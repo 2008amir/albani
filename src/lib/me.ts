@@ -1,6 +1,7 @@
 import { queryOptions, useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { Department } from "@/lib/school";
+import { headmasterModuleAllowed } from "@/lib/department-scope";
 
 export type Role = "admin" | "headmaster" | "teacher" | "student";
 export type Me = {
@@ -8,6 +9,7 @@ export type Me = {
   email: string | null;
   roles: Role[];
   primaryRole: Role;
+  headmasterDepartment: Department | null;
   profile: { full_name: string; status: string; must_change_password: boolean; username: string | null } | null;
   permissions: Record<string, boolean>; // "module:action"
   teacher: { id: string; full_name: string; departments: Department[] } | null;
@@ -28,9 +30,14 @@ export const meQuery = queryOptions({
     const r = (roles.data ?? []).map((x) => x.role as Role);
     const primaryRole: Role = r.includes("admin") ? "admin" : r.includes("headmaster") ? "headmaster" : r.includes("teacher") ? "teacher" : "student";
     let permissions: Record<string, boolean> = {};
+    let headmasterDepartment: Department | null = null;
     if (primaryRole === "headmaster") {
-      const { data } = await supabase.from("headmaster_permissions").select("module, action, allowed");
-      permissions = Object.fromEntries((data ?? []).map((p) => [`${p.module}:${p.action}`, p.allowed]));
+      const [perms, assignment] = await Promise.all([
+        supabase.from("headmaster_permissions").select("module, action, allowed"),
+        supabase.from("headmaster_departments").select("department").eq("user_id", id).maybeSingle(),
+      ]);
+      headmasterDepartment = assignment.data?.department ?? null;
+      permissions = Object.fromEntries((perms.data ?? []).map((p) => [`${p.module}:${p.action}`, p.allowed]));
     }
     let teacher: Me["teacher"] = null;
     if (primaryRole === "teacher") {
@@ -42,7 +49,7 @@ export const meQuery = queryOptions({
       const { data } = await supabase.from("students").select("*, academic_years(name)").eq("user_id", id).maybeSingle();
       student = data;
     }
-    return { id, email: u.user.email ?? null, roles: r, primaryRole, profile: profile.data, permissions, teacher, student };
+    return { id, email: u.user.email ?? null, roles: r, primaryRole, headmasterDepartment, profile: profile.data, permissions, teacher, student };
   },
 });
 
@@ -51,6 +58,6 @@ export const useMe = () => useQuery(meQuery);
 export function canDo(me: Me | null | undefined, module: string, action: string) {
   if (!me) return false;
   if (me.primaryRole === "admin") return true;
-  if (me.primaryRole === "headmaster") return !!me.permissions[`${module}:${action}`];
+  if (me.primaryRole === "headmaster") return !!me.headmasterDepartment && headmasterModuleAllowed(module, action) && !!me.permissions[`${module}:${action}`];
   return false;
 }

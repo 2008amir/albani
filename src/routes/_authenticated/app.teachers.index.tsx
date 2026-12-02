@@ -18,6 +18,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { DEPARTMENTS, type Department } from "@/lib/school";
 import { createTeacher } from "@/lib/admin.functions";
 import { useMe, canDo } from "@/lib/me";
+import { departmentOptions } from "@/lib/department-scope";
 
 export const Route = createFileRoute("/_authenticated/app/teachers/")({
   staticData: { sitemap: false },
@@ -29,9 +30,10 @@ export const Route = createFileRoute("/_authenticated/app/teachers/")({
 const code = (ds: string[]) => DEPARTMENTS.filter((d) => ds.includes(d.value)).map((d) => d.teacherCode).join(" & ") || "—";
 
 function Teachers() {
-  const { dept } = Route.useSearch();
+  const { dept: selectedDept } = Route.useSearch();
   const nav = Route.useNavigate();
   const { data: me } = useMe();
+  const dept = me?.primaryRole === "headmaster" ? me.headmasterDepartment ?? undefined : selectedDept;
   const [q, setQ] = useState("");
   const [open, setOpen] = useState(false);
   const { data, isLoading, error } = useQuery({
@@ -52,7 +54,7 @@ function Teachers() {
       <FilterToolbar search={<div className="relative"><Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" /><Input className="pl-9" placeholder="Search name, username or email" value={q} onChange={(e) => setQ(e.target.value)} /></div>}>
         <Select value={dept ?? "all"} onValueChange={(v) => nav({ search: { dept: v === "all" ? undefined : (v as Department) } })}>
           <SelectTrigger className="sm:w-52"><SelectValue /></SelectTrigger>
-          <SelectContent><SelectItem value="all">All departments</SelectItem>{DEPARTMENTS.map((d) => <SelectItem key={d.value} value={d.value}>{d.teacherCode} — {d.label}</SelectItem>)}</SelectContent>
+          <SelectContent>{me?.primaryRole !== "headmaster" && <SelectItem value="all">All departments</SelectItem>}{departmentOptions(me).map((d) => <SelectItem key={d.value} value={d.value}>{d.teacherCode} — {d.label}</SelectItem>)}</SelectContent>
         </Select>
       </FilterToolbar>
       {isLoading ? <Loading /> : error ? <ErrorState error={error} /> : !data?.length ? (
@@ -80,6 +82,7 @@ function Teachers() {
 }
 
 function AddTeacher({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
+  const { data: me } = useMe();
   const qc = useQueryClient();
   const empty = { full_name: "", username: "", email: "", password: "", departments: [] as Department[] };
   const [f, setF] = useState(empty);
@@ -114,7 +117,7 @@ function AddTeacher({ open, onOpenChange }: { open: boolean; onOpenChange: (o: b
           <form onSubmit={submit} className="space-y-4">
             <div><Label>Full name</Label><Input required value={f.full_name} onChange={(e) => setF({ ...f, full_name: e.target.value })} /></div>
             <div><Label>Categories</Label>
-              <div className="mt-2 flex flex-wrap gap-4">{DEPARTMENTS.map((d) => (
+              <div className="mt-2 flex flex-wrap gap-4">{departmentOptions(me).map((d) => (
                 <label key={d.value} className="flex items-center gap-2 text-sm"><Checkbox checked={f.departments.includes(d.value)} onCheckedChange={() => toggle(d.value)} />{d.teacherCode} — {d.label}</label>
               ))}</div>
               <p className="mt-1 text-xs text-muted-foreground">Selected: {code(f.departments)}</p>

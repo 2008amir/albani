@@ -7,7 +7,7 @@ import { z } from "zod";
 import { Plus, Loader2, Copy, KeyRound, ScrollText } from "lucide-react";
 import { toast } from "sonner";
 import { RoleGate } from "@/components/app/AppShell";
-import { PageHeader, errMsg, Confirm } from "@/components/app/bits";
+import { PageHeader, errMsg, Confirm, portalHead } from "@/components/app/bits";
 import { StudentList } from "@/components/app/StudentList";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -18,9 +18,11 @@ import { DEPARTMENTS, regPrefix, STUDENT_INITIAL_PASSWORD, type Department } fro
 import { createStudent, resetAllStudentPasswords } from "@/lib/admin.functions";
 import { useYears } from "@/lib/queries";
 import { useMe, canDo } from "@/lib/me";
+import { departmentOptions } from "@/lib/department-scope";
 
 export const Route = createFileRoute("/_authenticated/app/students/")({
   staticData: { sitemap: false },
+  head: () => portalHead("Students", "Manage student records and department enrolment at Albani Katsina."),
   validateSearch: z.object({ dept: z.enum(["islamiyya", "tahfiz", "extra"]).optional() }),
   component: () => <RoleGate roles={["admin", "headmaster"]} module="students"><Students /></RoleGate>,
 });
@@ -42,8 +44,8 @@ function Students() {
     <div>
       <PageHeader title="Students" subtitle="Ordered by registration number"
         actions={<>
-          {canDo(me, "students", "edit") && <RulesEditor />}
-          {canDo(me, "students", "edit") && <Confirm title="Reset all student passwords?" body={`Are you really sure you want to reset every student's password to the default (${STUDENT_INITIAL_PASSWORD})? This cannot be undone.`} destructive confirmLabel="Reset all" onConfirm={resetAll}
+          {me?.primaryRole === "admin" && <RulesEditor />}
+          {canDo(me, "students", "edit") && <Confirm title="Reset all student passwords?" body={`Are you really sure you want to reset ${me?.primaryRole === "headmaster" ? "every student in your department" : "every student"}'s password to the default (${STUDENT_INITIAL_PASSWORD})? This cannot be undone.`} destructive confirmLabel="Reset all" onConfirm={resetAll}
             trigger={<Button variant="outline" disabled={resetting}>{resetting ? <Loader2 className="h-4 w-4 animate-spin" /> : <KeyRound className="h-4 w-4" />}Reset pass to general</Button>} />}
           {canDo(me, "students", "add") && <Button onClick={() => setOpen(true)}><Plus className="h-4 w-4" />Add student</Button>}
         </>} />
@@ -54,6 +56,7 @@ function Students() {
 }
 
 function AddStudent({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
+  const { data: me } = useMe();
   const qc = useQueryClient();
   const { data: years } = useYears();
   const empty = { first_name: "", second_name: "", other_name: "", department: "" as Department | "", academic_year_id: "", phone: "" };
@@ -92,7 +95,7 @@ function AddStudent({ open, onOpenChange }: { open: boolean; onOpenChange: (o: b
             <div><Label>Other name (optional)</Label><Input value={f.other_name} onChange={(e) => setF({ ...f, other_name: e.target.value })} /></div>
             <div className="grid gap-4 sm:grid-cols-2">
               <div><Label>Department</Label><Select value={f.department} onValueChange={(v) => setF({ ...f, department: v as Department })}><SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger>
-                <SelectContent>{DEPARTMENTS.map((d) => <SelectItem key={d.value} value={d.value}>{d.studentCode} — {d.label}</SelectItem>)}</SelectContent></Select></div>
+                <SelectContent>{departmentOptions(me).map((d) => <SelectItem key={d.value} value={d.value}>{d.studentCode} — {d.label}</SelectItem>)}</SelectContent></Select></div>
               <div><Label>Academic year</Label><Select value={f.academic_year_id} onValueChange={(v) => setF({ ...f, academic_year_id: v })}><SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger>
                 <SelectContent>{(years ?? []).map((y) => <SelectItem key={y.id} value={y.id}>{y.name}</SelectItem>)}</SelectContent></Select></div>
             </div>

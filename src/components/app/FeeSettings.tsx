@@ -2,11 +2,12 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { Loading } from "@/components/app/bits";
+import { Loading, ErrorState } from "@/components/app/bits";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { deptLabel, fmtDateTime } from "@/lib/school";
+import { deptLabel, fmtDateTime, type Department } from "@/lib/school";
+import { departmentOptions } from "@/lib/department-scope";
 import { useMe, canDo } from "@/lib/me";
 
 export function FeeConfigs() {
@@ -31,7 +32,7 @@ export function FeeConfigs() {
         <div key={kind}>
           <h2 className="mb-3 font-semibold">School fee</h2>
           <div className="grid gap-4 md:grid-cols-3">
-            {(data ?? []).filter((c) => c.kind === kind).map((c) => {
+            {(data ?? []).filter((c) => c.kind === kind && departmentOptions(me).some((d) => d.value === c.department)).map((c) => {
               const e = edits[c.id] ?? { amount: String(c.amount), duration_days: String(c.duration_days) };
               return (
                 <div key={c.id} className="card-surface space-y-3 p-5">
@@ -52,22 +53,33 @@ export function FeeConfigs() {
 }
 
 export function AccountDetails() {
+  const { data: me } = useMe();
+  return <div className="grid items-start gap-4 md:grid-cols-3">{departmentOptions(me).map((d) => <DepartmentAccount key={d.value} department={d.value} />)}</div>;
+}
+
+function DepartmentAccount({ department }: { department: Department }) {
   const qc = useQueryClient();
   const { data: me } = useMe();
   const canEdit = canDo(me, "fees", "edit");
-  const { data, isLoading } = useQuery({ queryKey: ["payment-account"], queryFn: async () => (await supabase.from("payment_accounts").select("*").eq("id", 1).single()).data });
+  const { data, isLoading, error } = useQuery({ queryKey: ["payment-account", department], queryFn: async () => {
+    const { data, error } = await supabase.from("payment_accounts").select("*").eq("department", department).single();
+    if (error) throw error;
+    return data;
+  } });
   const [f, setF] = useState({ bank_name: "", account_name: "", account_number: "" });
   useEffect(() => { if (data) setF({ bank_name: data.bank_name, account_name: data.account_name, account_number: data.account_number }); }, [data]);
   if (isLoading) return <Loading />;
+  if (error) return <ErrorState error={error} />;
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!f.bank_name.trim() || !f.account_name.trim() || !/^\d{6,20}$/.test(f.account_number.trim())) return toast.error("Enter bank, account name and a numeric account number");
-    const { error } = await supabase.from("payment_accounts").update({ ...f, updated_at: new Date().toISOString() }).eq("id", 1);
+    const { error } = await supabase.from("payment_accounts").update({ ...f, updated_at: new Date().toISOString() }).eq("department", department).select("id").single();
     if (error) return toast.error(error.message);
-    toast.success("Payment details saved"); qc.invalidateQueries({ queryKey: ["payment-account"] });
+    toast.success(`${deptLabel(department)} payment details saved`); qc.invalidateQueries({ queryKey: ["payment-account", department] });
   };
   return (
-    <form onSubmit={save} className="card-surface max-w-lg space-y-4 p-5">
+    <form aria-label={`${deptLabel(department)} payment details`} onSubmit={save} className="card-surface min-w-0 space-y-4 p-5">
+      <h2 className="font-semibold text-primary">{deptLabel(department)}</h2>
       <div><Label>Bank name</Label><Input disabled={!canEdit} value={f.bank_name} onChange={(e) => setF({ ...f, bank_name: e.target.value })} /></div>
       <div><Label>Account name</Label><Input disabled={!canEdit} value={f.account_name} onChange={(e) => setF({ ...f, account_name: e.target.value })} /></div>
       <div><Label>Account number</Label><Input disabled={!canEdit} value={f.account_number} onChange={(e) => setF({ ...f, account_number: e.target.value })} /></div>

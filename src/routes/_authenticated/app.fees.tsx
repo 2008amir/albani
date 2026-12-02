@@ -17,6 +17,7 @@ import { DEPARTMENTS, fmtDate, fmtDateTime, fmtMoney, studentName, type Departme
 import { summarize } from "@/lib/fees";
 import { sendFeeReminders } from "@/lib/admin.functions";
 import { useMe, canDo } from "@/lib/me";
+import { departmentOptions } from "@/lib/department-scope";
 
 export const Route = createFileRoute("/_authenticated/app/fees")({
   staticData: { sitemap: false },
@@ -26,7 +27,8 @@ export const Route = createFileRoute("/_authenticated/app/fees")({
 
 function Fees() {
   const { data: me } = useMe();
-  const [dept, setDept] = useState<Department>("islamiyya");
+  const [selectedDept, setDept] = useState<Department>("islamiyya");
+  const dept = me?.primaryRole === "headmaster" && me.headmasterDepartment ? me.headmasterDepartment : selectedDept;
   const [filter, setFilter] = useState<"all" | "paid" | "unpaid">("all");
   const [q, setQ] = useState("");
   const [open, setOpen] = useState<any>(null);
@@ -65,7 +67,7 @@ function Fees() {
         <TabsContent value="fees"><FeeConfigs /></TabsContent>
         <TabsContent value="details"><AccountDetails /></TabsContent>
         <TabsContent value="students">
-      <Tabs value={dept} onValueChange={(v) => setDept(v as Department)} className="mb-4"><TabsList>{DEPARTMENTS.map((d) => <TabsTrigger key={d.value} value={d.value}>{d.label}</TabsTrigger>)}</TabsList></Tabs>
+      <Tabs value={dept} onValueChange={(v) => setDept(v as Department)} className="mb-4"><TabsList>{departmentOptions(me).map((d) => <TabsTrigger key={d.value} value={d.value}>{d.label}</TabsTrigger>)}</TabsList></Tabs>
       <FilterToolbar search={<div className="relative"><Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" /><Input className="pl-9" placeholder="Search name or reg. number" value={q} onChange={(e) => setQ(e.target.value)} /></div>}>
         <Tabs value={filter} onValueChange={(v) => setFilter(v as any)}><TabsList><TabsTrigger value="all">All</TabsTrigger><TabsTrigger value="paid">Paid</TabsTrigger><TabsTrigger value="unpaid">Not paid</TabsTrigger></TabsList></Tabs>
         {filter === "unpaid" && canDo(me, "fees", "edit") && <Confirm title="Send fee reminders?" body="Every student in this department with an outstanding balance receives an in-app notification. Students already reminded today are skipped." confirmLabel="Send reminders" onConfirm={remind}

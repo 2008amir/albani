@@ -1,4 +1,5 @@
 import { callPortalAction } from "@/lib/portal-api";
+import type { Department } from "@/lib/school";
 import {
   createHeadmasterSchema,
   createStudentSchema,
@@ -12,6 +13,7 @@ import {
 } from "@/lib/portal-actions";
 
 export type HeadmasterSummary = {
+  department: Department | null;
   id: string;
   full_name: string | null;
   email: string | null;

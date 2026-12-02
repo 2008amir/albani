@@ -6,9 +6,13 @@ import { Loading, ErrorState, EmptyState, TableWrap, StatusBadge } from "@/compo
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { deptLabel, fmtDateTime, fmtMoney, studentName, DEPARTMENTS } from "@/lib/school";
+import { useMe } from "@/lib/me";
+import { departmentOptions } from "@/lib/department-scope";
 
 export function PaymentsTable({ kind, status }: { kind: "registration" | "school"; status: "verified" | "awaiting" | "not_received" }) {
-  const [dept, setDept] = useState("all");
+  const { data: me } = useMe();
+  const [selectedDept, setDept] = useState("all");
+  const dept = me?.primaryRole === "headmaster" ? me.headmasterDepartment ?? "all" : selectedDept;
   const { data, isLoading, error } = useQuery({
     queryKey: ["payments", kind, status, dept],
     queryFn: async () => {
@@ -21,7 +25,7 @@ export function PaymentsTable({ kind, status }: { kind: "registration" | "school
   });
   return (
     <div>
-      <Tabs value={dept} onValueChange={setDept} className="mb-4"><TabsList><TabsTrigger value="all">All</TabsTrigger>{DEPARTMENTS.map((d) => <TabsTrigger key={d.value} value={d.value}>{d.label}</TabsTrigger>)}</TabsList></Tabs>
+      <Tabs value={dept} onValueChange={setDept} className="mb-4"><TabsList>{me?.primaryRole !== "headmaster" && <TabsTrigger value="all">All</TabsTrigger>}{departmentOptions(me).map((d) => <TabsTrigger key={d.value} value={d.value}>{d.label}</TabsTrigger>)}</TabsList></Tabs>
       {isLoading ? <Loading /> : error ? <ErrorState error={error} /> : !data?.length ? <EmptyState title={status === "awaiting" ? "Nothing awaiting verification" : "No payments"} /> : (
         <TableWrap><Table><TableHeader><TableRow><TableHead>Student</TableHead><TableHead>Reg. number</TableHead><TableHead>Department</TableHead><TableHead>Amount</TableHead><TableHead>Submitted</TableHead>{status !== "awaiting" && <TableHead>Verified / checked</TableHead>}<TableHead>Status</TableHead></TableRow></TableHeader>
           <TableBody>{data.map((p) => (

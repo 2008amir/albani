@@ -5,7 +5,7 @@ import { Copy, Loader2, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { RoleGate } from "@/components/app/AppShell";
-import { PageHeader, Loading, TableWrap, StatusBadge } from "@/components/app/bits";
+import { PageHeader, Loading, TableWrap, StatusBadge, portalHead } from "@/components/app/bits";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -17,6 +17,7 @@ import { useMe } from "@/lib/me";
 
 export const Route = createFileRoute("/_authenticated/app/student/fees")({
   staticData: { sitemap: false },
+  head: () => portalHead("My School Fee", "View your department's school fee balance and payment details at Albani Katsina."),
   component: () => <RoleGate roles={["student"]}><MyFees /></RoleGate>,
 });
 
@@ -110,7 +111,11 @@ function PayDialog({ student, kind, amount, onClose }: { student: any; kind: Kin
   const [file, setFile] = useState<File | null>(null);
   const [amt, setAmt] = useState(String(amount));
   const [busy, setBusy] = useState(false);
-  const { data: acct, isLoading } = useQuery({ queryKey: ["payment-account"], queryFn: async () => (await supabase.from("payment_accounts").select("*").eq("id", 1).single()).data });
+  const { data: acct, isLoading } = useQuery({ queryKey: ["payment-account", student.department], queryFn: async () => {
+    const { data, error } = await supabase.from("payment_accounts").select("*").eq("department", student.department).single();
+    if (error) throw error;
+    return data;
+  } });
   const configured = acct && acct.bank_name && acct.account_number;
   const submit = async () => {
     const n = Number(amt);

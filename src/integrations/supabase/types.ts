@@ -275,6 +275,30 @@ export type Database = {
         }
         Relationships: []
       }
+      headmaster_departments: {
+        Row: {
+          department: Database["public"]["Enums"]["department"]
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          department: Database["public"]["Enums"]["department"]
+          user_id: string
+        }
+        Update: {
+          department?: Database["public"]["Enums"]["department"]
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "headmaster_departments_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       headmaster_permissions: {
         Row: {
           action: string
@@ -413,6 +437,7 @@ export type Database = {
           account_name: string
           account_number: string
           bank_name: string
+          department: Database["public"]["Enums"]["department"] | null
           id: number
           updated_at: string
         }
@@ -421,6 +446,7 @@ export type Database = {
           account_name?: string
           account_number?: string
           bank_name?: string
+          department?: Database["public"]["Enums"]["department"] | null
           id?: number
           updated_at?: string
         }
@@ -428,6 +454,7 @@ export type Database = {
           account_name?: string
           account_number?: string
           bank_name?: string
+          department?: Database["public"]["Enums"]["department"] | null
           id?: number
           updated_at?: string
         }
@@ -1338,6 +1365,13 @@ export type Database = {
         Args: { _action: string; _module: string; _uid: string }
         Returns: boolean
       }
+      can_access_department: {
+        Args: {
+          _department: Database["public"]["Enums"]["department"]
+          _uid: string
+        }
+        Returns: boolean
+      }
       dashboard_stats: { Args: Record<PropertyKey, never>; Returns: Json }
       delete_student_record: { Args: { _student: string }; Returns: Json }
       ensure_fee_periods: { Args: { _student: string }; Returns: undefined }
@@ -1350,11 +1384,19 @@ export type Database = {
         }[]
       }
       grade_for: { Args: { _score: number }; Returns: string }
+      guard_headmaster_department: {
+        Args: { _department: Database["public"]["Enums"]["department"] }
+        Returns: undefined
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
           _user_id: string
         }
+        Returns: boolean
+      }
+      headmaster_teacher_access: {
+        Args: { _teacher: string; _uid: string; _write?: boolean }
         Returns: boolean
       }
       is_staff: { Args: { _uid: string }; Returns: boolean }

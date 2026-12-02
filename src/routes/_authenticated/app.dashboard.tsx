@@ -9,6 +9,8 @@ import { Users, GraduationCap, ArrowUpRight } from "lucide-react";
 import { assetUrl } from "@/lib/asset-url";
 import heroImg from "@/assets/courtyard-gathering.png.asset.json";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useMe } from "@/lib/me";
+import { departmentOptions } from "@/lib/department-scope";
 
 export const Route = createFileRoute("/_authenticated/app/dashboard")({
   staticData: { sitemap: false },
@@ -20,6 +22,7 @@ type Stats = { ts: number; tt: number; tti: number; ttt: number; tte: number; ts
   per_year: { name: string; islamiyya: number; tahfiz: number; extra: number }[]; growth: { month: string; count: number }[] };
 
 function Dashboard() {
+  const { data: me } = useMe();
   const { data, isLoading, error } = useQuery({
     queryKey: ["dashboard-stats"],
     queryFn: async () => { const { data, error } = await supabase.rpc("dashboard_stats"); if (error) throw error; return data as unknown as Stats; },
@@ -53,7 +56,7 @@ function Dashboard() {
       <div className="absolute inset-0 bg-ink/70" />
       <p className="relative mb-4 font-serif text-xl font-semibold text-ink-foreground">At a glance</p>
       <div className="relative grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {cards.map((c) => (
+        {cards.filter((c) => !c.search.dept || departmentOptions(me).some((d) => d.value === c.search.dept)).map((c) => (
           <Link key={c.k} to={c.to as any} search={c.search as any} data-tone={c.k.startsWith("TT") ? "teachers" : "students"} className="portal-stat group min-w-0 rounded-lg border border-ink-foreground/25 bg-ink-foreground/10 p-4 text-ink-foreground shadow-lg backdrop-blur-md transition-colors hover:bg-background hover:text-foreground sm:p-5">
             <div className="flex items-center justify-between">{c.k.startsWith("TT") ? <Users className="h-4 w-4" /> : <GraduationCap className="h-4 w-4" />}<ArrowUpRight className="h-3.5 w-3.5 opacity-40 transition-opacity group-hover:opacity-100" /></div>
             <p className="mt-3 text-3xl font-semibold tabular-nums">{c.v}</p>
@@ -69,9 +72,7 @@ function Dashboard() {
           {s.per_year.length === 0 ? <p className="py-16 text-center text-sm text-muted-foreground">Add academic years to see this chart.</p> : (
             <ResponsiveContainer width="100%" height={300}>
               <BarChart data={s.per_year}><CartesianGrid strokeDasharray="3 3" stroke="var(--border)" /><XAxis dataKey="name" fontSize={12} /><YAxis allowDecimals={false} fontSize={12} /><Tooltip /><Legend />
-                <Bar dataKey="islamiyya" name="Islamiyya" fill="var(--chart-1)" radius={[3, 3, 0, 0]} />
-                <Bar dataKey="tahfiz" name="Tahfiz" fill="var(--chart-2)" radius={[3, 3, 0, 0]} />
-                <Bar dataKey="extra" name="Extra Lesson" fill="var(--chart-3)" radius={[3, 3, 0, 0]} />
+                {departmentOptions(me).map((d, i) => <Bar key={d.value} dataKey={d.value} name={d.label} fill={`var(--chart-${i + 1})`} radius={[3, 3, 0, 0]} />)}
               </BarChart>
             </ResponsiveContainer>
           )}

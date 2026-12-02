@@ -10,10 +10,14 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { DEPARTMENTS, deptLabel, studentName, fmtDate } from "@/lib/school";
 import { useYears } from "@/lib/queries";
+import { useMe } from "@/lib/me";
+import { departmentOptions } from "@/lib/department-scope";
 
 const PAGE = 50;
 
-export function StudentList({ status, dept, onDept }: { status: "active" | "graduated"; dept?: string; onDept: (d?: string) => void }) {
+export function StudentList({ status, dept: selectedDept, onDept }: { status: "active" | "graduated"; dept?: string; onDept: (d?: string) => void }) {
+  const { data: me } = useMe();
+  const dept = me?.primaryRole === "headmaster" ? me.headmasterDepartment ?? undefined : selectedDept;
   const nav = useNavigate();
   const [q, setQ] = useState("");
   const [year, setYear] = useState("all");
@@ -40,7 +44,7 @@ export function StudentList({ status, dept, onDept }: { status: "active" | "grad
     <>
       <FilterToolbar search={<div className="relative"><Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" /><Input className="pl-9" placeholder="Name or registration number" value={q} onChange={(e) => { setQ(e.target.value); setPage(0); }} /></div>}>
         <Select value={dept ?? "all"} onValueChange={(v) => { onDept(v === "all" ? undefined : v); setPage(0); }}><SelectTrigger><SelectValue /></SelectTrigger>
-          <SelectContent><SelectItem value="all">All departments</SelectItem>{DEPARTMENTS.map((d) => <SelectItem key={d.value} value={d.value}>{d.studentCode} — {d.label}</SelectItem>)}</SelectContent></Select>
+          <SelectContent>{me?.primaryRole !== "headmaster" && <SelectItem value="all">All departments</SelectItem>}{departmentOptions(me).map((d) => <SelectItem key={d.value} value={d.value}>{d.studentCode} — {d.label}</SelectItem>)}</SelectContent></Select>
         <Select value={year} onValueChange={(v) => { setYear(v); setPage(0); }}><SelectTrigger><SelectValue /></SelectTrigger>
           <SelectContent><SelectItem value="all">All academic years</SelectItem>{(years ?? []).map((y) => <SelectItem key={y.id} value={y.id}>{y.name}</SelectItem>)}</SelectContent></Select>
         {status === "active" && <Select value={state} onValueChange={(v) => { setState(v); setPage(0); }}><SelectTrigger><SelectValue /></SelectTrigger>

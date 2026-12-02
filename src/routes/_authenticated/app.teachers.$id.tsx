@@ -5,7 +5,7 @@ import { Loader2, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { RoleGate } from "@/components/app/AppShell";
-import { PageHeader, Loading, ErrorState, StatusBadge, Confirm, TableWrap, errMsg } from "@/components/app/bits";
+import { PageHeader, Loading, ErrorState, StatusBadge, Confirm, TableWrap, errMsg, portalHead } from "@/components/app/bits";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -16,9 +16,11 @@ import { DEPARTMENTS, deptLabel, fmtDate, type Department } from "@/lib/school";
 import { setTeacherActive, resetUserPassword } from "@/lib/admin.functions";
 import { useYears, useSubjects } from "@/lib/queries";
 import { useMe, canDo } from "@/lib/me";
+import { departmentOptions } from "@/lib/department-scope";
 
 export const Route = createFileRoute("/_authenticated/app/teachers/$id")({
   staticData: { sitemap: false },
+  head: () => portalHead("Teacher details", "Manage a teacher's department details and subject assignments at Albani Katsina."),
   component: () => <RoleGate roles={["admin", "headmaster"]} module="teachers"><TeacherDetail /></RoleGate>,
 });
 
@@ -99,7 +101,7 @@ function TeacherDetail() {
         <div className="card-surface space-y-4 p-5">
           <h2 className="font-semibold">Details</h2>
           <div><Label>Full name</Label><div className="mt-1 flex gap-2"><Input disabled={!canEdit} value={name ?? t.full_name} onChange={(e) => setName(e.target.value)} />{name !== null && <Button onClick={saveName}>Save</Button>}</div></div>
-          <div><Label>Departments</Label><div className="mt-2 flex flex-wrap gap-4">{DEPARTMENTS.map((d) => (
+          <div><Label>Departments</Label><div className="mt-2 flex flex-wrap gap-4">{departmentOptions(me).map((d) => (
             <label key={d.value} className="flex items-center gap-2 text-sm"><Checkbox disabled={!canEdit} checked={depts.includes(d.value)} onCheckedChange={() => toggleDept(d.value)} />{d.teacherCode} — {d.label}</label>))}</div></div>
           {canEdit && <div><Label>Reset password</Label><div className="mt-1 flex gap-2"><Input placeholder="New password" value={pw} onChange={(e) => setPw(e.target.value)} /><Button variant="outline" onClick={resetPw}>Reset</Button></div></div>}
         </div>

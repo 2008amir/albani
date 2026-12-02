@@ -6,7 +6,7 @@ import { Loader2, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { RoleGate } from "@/components/app/AppShell";
-import { PageHeader, Loading, TableWrap, StatusBadge, Confirm, errMsg } from "@/components/app/bits";
+import { PageHeader, Loading, TableWrap, StatusBadge, Confirm, errMsg, portalHead } from "@/components/app/bits";
 import { ImageField } from "@/components/app/ImageField";
 import { LazyRichEditor } from "@/components/editor/LazyRichEditor";
 import { Button } from "@/components/ui/button";
@@ -16,11 +16,13 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { createHeadmaster, listHeadmasters, setHeadmasterStatus, resetUserPassword } from "@/lib/admin.functions";
-import { fmtDateTime } from "@/lib/school";
+import { DEPARTMENTS, deptLabel, fmtDateTime, type Department } from "@/lib/school";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { removeMedia } from "@/lib/media";
 
 export const Route = createFileRoute("/_authenticated/app/settings")({
   staticData: { sitemap: false },
+  head: () => portalHead("School settings", "Manage department headmaster accounts and school settings at Albani Katsina."),
   component: () => <RoleGate roles={["admin"]}><Settings /></RoleGate>,
 });
 
@@ -64,11 +66,13 @@ function Permissions() {
 function Headmasters() {
   const qc = useQueryClient();
   const { data, isLoading } = useQuery({ queryKey: ["headmasters"], queryFn: () => listHeadmasters() });
-  const [f, setF] = useState({ full_name: "", email: "", password: "" });
+  const [f, setF] = useState({ full_name: "", email: "", password: "", department: "" as Department | "" });
   const [busy, setBusy] = useState(false);
   const create = async (e: React.FormEvent) => {
-    e.preventDefault(); setBusy(true);
-    try { await createHeadmaster({ data: f }); toast.success("Headmaster account created"); setF({ full_name: "", email: "", password: "" }); qc.invalidateQueries({ queryKey: ["headmasters"] }); }
+    e.preventDefault();
+    if (!f.department) return toast.error("Choose a department");
+    setBusy(true);
+    try { await createHeadmaster({ data: f }); toast.success("Headmaster account created"); setF({ full_name: "", email: "", password: "", department: "" }); qc.invalidateQueries({ queryKey: ["headmasters"] }); }
     catch (err) { toast.error(errMsg(err)); } finally { setBusy(false); }
   };
   const toggle = async (h: any) => {
@@ -84,15 +88,16 @@ function Headmasters() {
     <div className="grid gap-6 lg:grid-cols-3">
       <form onSubmit={create} className="card-surface space-y-3 p-5">
         <h2 className="font-semibold">Create headmaster</h2>
+        <div><Label>Department</Label><Select value={f.department} onValueChange={(v) => setF({ ...f, department: v as Department })}><SelectTrigger><SelectValue placeholder="Choose department" /></SelectTrigger><SelectContent>{DEPARTMENTS.map((d) => <SelectItem key={d.value} value={d.value} disabled={data?.some((h) => h.department === d.value)}>{d.label}{data?.some((h) => h.department === d.value) ? " — assigned" : ""}</SelectItem>)}</SelectContent></Select></div>
         <div><Label>Full name</Label><Input required value={f.full_name} onChange={(e) => setF({ ...f, full_name: e.target.value })} /></div>
         <div><Label>Email</Label><Input required type="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></div>
-        <div><Label>Password</Label><Input required minLength={8} value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} /></div>
+        <div><Label>Password</Label><Input required type="password" minLength={8} value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} /></div>
         <Button className="w-full" disabled={busy}>{busy && <Loader2 className="h-4 w-4 animate-spin" />}Create account</Button>
       </form>
       <div className="lg:col-span-2">{isLoading ? <Loading /> : (
-        <TableWrap><Table><TableHeader><TableRow><TableHead>Name</TableHead><TableHead>Email</TableHead><TableHead>Status</TableHead><TableHead /></TableRow></TableHeader>
-          <TableBody>{!data?.length ? <TableRow><TableCell colSpan={4} className="text-center text-muted-foreground">No headmaster accounts</TableCell></TableRow> : data.map((h: any) => (
-            <TableRow key={h.id}><TableCell className="font-medium">{h.full_name}</TableCell><TableCell>{h.email}</TableCell><TableCell><StatusBadge status={h.status} /></TableCell>
+        <TableWrap><Table><TableHeader><TableRow><TableHead>Name</TableHead><TableHead>Email</TableHead><TableHead>Department</TableHead><TableHead>Status</TableHead><TableHead /></TableRow></TableHeader>
+          <TableBody>{!data?.length ? <TableRow><TableCell colSpan={5} className="text-center text-muted-foreground">No headmaster accounts</TableCell></TableRow> : data.map((h: any) => (
+            <TableRow key={h.id}><TableCell className="font-medium">{h.full_name}</TableCell><TableCell>{h.email}</TableCell><TableCell>{deptLabel(h.department)}</TableCell><TableCell><StatusBadge status={h.status} /></TableCell>
               <TableCell className="space-x-1 text-right"><Button size="sm" variant="ghost" onClick={() => reset(h)}>Reset password</Button><Button size="sm" variant="ghost" onClick={() => toggle(h)}>{h.status === "active" ? "Suspend" : "Reactivate"}</Button></TableCell></TableRow>))}</TableBody></Table></TableWrap>)}</div>
     </div>
   );

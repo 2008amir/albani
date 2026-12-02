@@ -10,13 +10,16 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { DEPARTMENTS, type Department } from "@/lib/school";
 import { useYears } from "@/lib/queries";
+import { useMe } from "@/lib/me";
+import { departmentOptions } from "@/lib/department-scope";
 
 export function NewExamDialog({ open, onOpenChange, departments }: { open: boolean; onOpenChange: (o: boolean) => void; departments?: Department[] }) {
   const qc = useQueryClient();
+  const { data: me } = useMe();
   const { data: years } = useYears();
   const [f, setF] = useState({ name: "", department: "" as Department | "", academic_year_id: "", ca_max: "40", exam_max: "60", exam_date: new Date().toISOString().slice(0, 10) });
   const [busy, setBusy] = useState(false);
-  const depts = DEPARTMENTS.filter((d) => !departments || departments.includes(d.value));
+  const depts = departmentOptions(me).filter((d) => !departments || departments.includes(d.value));
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     const ca = Number(f.ca_max), ex = Number(f.exam_max);

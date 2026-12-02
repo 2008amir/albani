@@ -16,6 +16,7 @@ import { DEPARTMENTS, deptLabel, fmtDate, studentName, type Department } from "@
 import { useYears } from "@/lib/queries";
 import { useMe, canDo } from "@/lib/me";
 import { NewExamDialog } from "@/components/app/NewExamDialog";
+import { departmentOptions } from "@/lib/department-scope";
 
 export const Route = createFileRoute("/_authenticated/app/results/")({
   staticData: { sitemap: false },
@@ -54,7 +55,7 @@ function Results() {
           {canDo(me, "results", "publish") && <Button onClick={() => setPubOpen(true)}><Send className="h-4 w-4" />Publish result</Button>}
         </>} />
       <FilterToolbar search={<div className="relative"><Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" /><Input className="pl-9" placeholder="Registration number" value={f.reg} onChange={(e) => setF({ ...f, reg: e.target.value })} /></div>}>
-        <Select value={f.dept} onValueChange={(v) => setF({ ...f, dept: v })}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">All categories</SelectItem>{DEPARTMENTS.map((d) => <SelectItem key={d.value} value={d.value}>{d.label}</SelectItem>)}</SelectContent></Select>
+        <Select value={f.dept} onValueChange={(v) => setF({ ...f, dept: v })}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">{me?.primaryRole === "headmaster" ? "My department" : "All categories"}</SelectItem>{departmentOptions(me).map((d) => <SelectItem key={d.value} value={d.value}>{d.label}</SelectItem>)}</SelectContent></Select>
         <Select value={f.year} onValueChange={(v) => setF({ ...f, year: v })}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">All academic years</SelectItem>{(years ?? []).map((y) => <SelectItem key={y.id} value={y.id}>{y.name}</SelectItem>)}</SelectContent></Select>
         <Input type="date" aria-label="Publication date" value={f.date} onChange={(e) => setF({ ...f, date: e.target.value })} />
       </FilterToolbar>
@@ -80,6 +81,7 @@ function Results() {
 }
 
 function PublishDialog({ open, onOpenChange, exams }: { open: boolean; onOpenChange: (o: boolean) => void; exams: any[] }) {
+  const { data: me } = useMe();
   const qc = useQueryClient();
   const { data: years } = useYears();
   const [year, setYear] = useState("");
@@ -106,7 +108,7 @@ function PublishDialog({ open, onOpenChange, exams }: { open: boolean; onOpenCha
       <DialogContent><DialogHeader><DialogTitle>Publish result</DialogTitle></DialogHeader>
         <div className="space-y-3">
           <div><Label>1. Academic year</Label><Select value={year} onValueChange={(v) => { setYear(v); setExamId(""); }}><SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger><SelectContent>{(years ?? []).map((y) => <SelectItem key={y.id} value={y.id}>{y.name}</SelectItem>)}</SelectContent></Select></div>
-          <div><Label>2. Department</Label><Select value={dept} onValueChange={(v) => { setDept(v); setExamId(""); }}><SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger><SelectContent>{DEPARTMENTS.map((d) => <SelectItem key={d.value} value={d.value}>{d.label}</SelectItem>)}</SelectContent></Select></div>
+          <div><Label>2. Department</Label><Select value={dept} onValueChange={(v) => { setDept(v); setExamId(""); }}><SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger><SelectContent>{departmentOptions(me).map((d) => <SelectItem key={d.value} value={d.value}>{d.label}</SelectItem>)}</SelectContent></Select></div>
           <div><Label>3. Examination</Label><Select value={examId} onValueChange={setExamId}><SelectTrigger><SelectValue placeholder={options.length ? "Select" : "No open exams match"} /></SelectTrigger><SelectContent>{options.map((e) => <SelectItem key={e.id} value={e.id}>{e.name}</SelectItem>)}</SelectContent></Select></div>
           {examId && (isFetching ? <Loading label="Checking submissions…" /> : comp && (
             <div className={`rounded border p-3 text-sm ${comp.missing === 0 && comp.required > 0 ? "border-success/40 bg-success/10" : "border-warning/50 bg-warning/10"}`}>

@@ -40,7 +40,7 @@ const STAFF_NAV: NavItem[] = [
 
 function navFor(me: Me): NavItem[] {
   if (me.primaryRole === "admin") return [...STAFF_NAV, { to: "/app/settings", label: "Settings", icon: Settings }];
-  if (me.primaryRole === "headmaster") return STAFF_NAV.filter((n) => !n.module || canDo(me, n.module, "view"));
+  if (me.primaryRole === "headmaster") return STAFF_NAV.filter((n) => !["/app/school-rules", "/app/undertaking-form"].includes(n.to) && (!n.module || canDo(me, n.module, "view")));
   if (me.primaryRole === "teacher") {
     const depts = me.teacher?.departments ?? [];
     return [
@@ -77,7 +77,7 @@ function SideNav({ me, onNavigate }: { me: Me; onNavigate?: () => void }) {
       <div className="border-b border-sidebar-border px-5 py-5">
         <div className="flex items-center gap-3"><School className="h-7 w-7 shrink-0 text-sidebar-primary" /><p className="font-serif text-lg font-semibold text-sidebar-accent-foreground">{SCHOOL_NAME}</p></div>
         <p dir="rtl" lang="ar" className="mt-2 font-arabic text-xs leading-relaxed text-sidebar-foreground/70">{SCHOOL_NAME_AR}</p>
-        <p className="mt-3 text-xs font-medium text-sidebar-primary">{ROLE_LABEL[me.primaryRole]} portal</p>
+        <p className="mt-3 text-xs font-medium text-sidebar-primary">{ROLE_LABEL[me.primaryRole]} portal{me.primaryRole === "headmaster" && me.headmasterDepartment ? ` · ${deptLabel(me.headmasterDepartment)}` : ""}</p>
       </div>
       <nav aria-label="Portal navigation" className="flex-1 space-y-5 overflow-y-auto px-3 py-5">
         {groups.filter((g) => g.items.length > 0).map((g) => <div key={g.label}>
