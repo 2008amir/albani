@@ -19,6 +19,13 @@ export function portalApiUrl(origin?: string, configuredUrl?: string): string {
 
 type ActionResponse<T> = { data: T } | { error: string };
 
+export function portalActionError(action: PortalActionName, message: string) {
+  if (action === "deleteStudent" && message === "Please check the information and try again.") {
+    return "The live school server has not received the student deletion update yet. Publish the updated Lovable app, then try again.";
+  }
+  return message;
+}
+
 export async function callPortalAction<T>(
   action: PortalActionName,
   data?: unknown,
@@ -46,7 +53,7 @@ export async function callPortalAction<T>(
 
   const payload = await response.json().catch(() => null) as ActionResponse<T> | null;
   if (!response.ok || !payload || "error" in payload) {
-    throw new Error(payload && "error" in payload ? payload.error : "The server could not complete this action.");
+    throw new Error(portalActionError(action, payload && "error" in payload ? payload.error : "The server could not complete this action."));
   }
   return payload.data;
 }

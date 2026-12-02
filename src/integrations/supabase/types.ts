@@ -1392,6 +1392,20 @@ export type Database = {
       }
       set_my_photo: { Args: { _path: string }; Returns: undefined }
       student_qr_details: { Args: { _reg_no: string }; Returns: Json }
+      teacher_class_students: {
+        Args: {
+          _department: Database["public"]["Enums"]["department"]
+          _year: string
+        }
+        Returns: {
+          first_name: string
+          id: string
+          other_name: string
+          reg_no: string
+          second_name: string
+          status: Database["public"]["Enums"]["account_status"]
+        }[]
+      }
       teacher_has_dept: {
         Args: { _d: Database["public"]["Enums"]["department"] }
         Returns: boolean

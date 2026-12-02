@@ -13,6 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { deptLabel, gradeFor, studentName, type Department } from "@/lib/school";
 import { useMe } from "@/lib/me";
+import { markNumbers, updateMarkEntry, type MarkEntry } from "@/lib/result-entry";
 
 export const Route = createFileRoute("/_authenticated/app/teacher/results/$dept")({
   staticData: { sitemap: false },
@@ -28,14 +29,14 @@ function DeptGuard() {
   return <ResultsEntry dept={dept as Department} />;
 }
 
-type Entry = { ca: string; exam: string };
+type Entry = MarkEntry;
 
 function ResultsEntry({ dept }: { dept: Department }) {
   const { exam: examParam } = Route.useSearch();
   const nav = Route.useNavigate();
   const qc = useQueryClient();
   const { data: me } = useMe();
-  const tid = me!.teacher!.id;
+  const tid = me?.teacher?.id;
   const [filters, setFilters] = useState({ q: "", subject: "all" });
   const [edits, setEdits] = useState<Record<string, Entry>>({});
   const [busy, setBusy] = useState<null | "draft" | "submitted">(null);
@@ -48,13 +49,14 @@ function ResultsEntry({ dept }: { dept: Department }) {
   useEffect(() => { setEdits({}); }, [exam?.id]);
 
   const { data, isLoading } = useQuery({
-    enabled: !!exam,
+    enabled: !!exam && !!tid,
     queryKey: ["teacher-entry", exam?.id, tid],
     queryFn: async () => {
+      if (!exam || !tid) return { subjects: [], students: [], items: new Map() };
       const [asg, students, items] = await Promise.all([
-        supabase.from("teacher_assignments").select("subject_id, subjects(id, name, department)").eq("teacher_id", tid).eq("academic_year_id", exam!.academic_year_id),
-        supabase.from("students").select("id, reg_no, first_name, second_name, other_name").eq("department", dept).eq("academic_year_id", exam!.academic_year_id).eq("status", "active").order("reg_no"),
-        supabase.from("result_items").select("*").eq("exam_id", exam!.id),
+        supabase.from("teacher_assignments").select("subject_id, subjects(id, name, department)").eq("teacher_id", tid).eq("academic_year_id", exam.academic_year_id),
+        supabase.from("students").select("id, reg_no, first_name, second_name, other_name").eq("department", dept).eq("academic_year_id", exam.academic_year_id).eq("status", "active").order("reg_no"),
+        supabase.from("result_items").select("*").eq("exam_id", exam.id),
       ]);
       const subjects = (asg.data ?? []).map((a: any) => a.subjects).filter((s: any) => s?.department === dept);
       return { subjects, students: students.data ?? [], items: new Map((items.data ?? []).map((i) => [`${i.student_id}:${i.subject_id}`, i])) };
@@ -82,7 +84,7 @@ function ResultsEntry({ dept }: { dept: Department }) {
     const payload = [];
     for (const r of targets) {
       const v = value(r);
-      const ca = v.ca === "" ? null : Number(v.ca), ex = v.exam === "" ? null : Number(v.exam);
+      const { ca, exam: ex } = markNumbers(v);
       if ((ca !== null && (isNaN(ca) || ca < 0 || ca > Number(exam.ca_max))) || (ex !== null && (isNaN(ex) || ex < 0 || ex > Number(exam.exam_max))))
         return toast.error(`${r.st.reg_no} ${r.sub.name}: CA must be 0–${exam.ca_max} and Exam 0–${exam.exam_max}`);
       if (status === "submitted" && (ca === null || ex === null)) continue;
@@ -123,8 +125,8 @@ function ResultsEntry({ dept }: { dept: Department }) {
                 return (
                   <TableRow key={r.key}>
                     <TableCell className="text-xs">{(exam as any).academic_years?.name}</TableCell><TableCell className="font-mono text-xs">{r.st.reg_no}</TableCell><TableCell className="whitespace-nowrap">{studentName(r.st)}</TableCell><TableCell>{r.sub.name}</TableCell>
-                    <TableCell><Input aria-label="CA" inputMode="decimal" disabled={dis} className="h-8" value={v.ca} onChange={(e) => setEdits({ ...edits, [r.key]: { ...v, ca: e.target.value } })} /></TableCell>
-                    <TableCell><Input aria-label="Exam" inputMode="decimal" disabled={dis} className="h-8" value={v.exam} onChange={(e) => setEdits({ ...edits, [r.key]: { ...v, exam: e.target.value } })} /></TableCell>
+                    <TableCell><Input aria-label="CA" inputMode="decimal" disabled={dis} className="h-8 min-w-20 text-foreground" value={v.ca} onChange={(e) => { const next = e.currentTarget.value; setEdits((current) => updateMarkEntry(current, r.key, v, "ca", next)); }} /></TableCell>
+                    <TableCell><Input aria-label="Exam" inputMode="decimal" disabled={dis} className="h-8 min-w-20 text-foreground" value={v.exam} onChange={(e) => { const next = e.currentTarget.value; setEdits((current) => updateMarkEntry(current, r.key, v, "exam", next)); }} /></TableCell>
                     <TableCell className="font-semibold">{has ? total : "—"}</TableCell><TableCell>{has ? gradeFor(total) : "—"}</TableCell>
                     <TableCell><StatusBadge status={edits[r.key] ? "draft" : r.item?.status ?? "not_started"} /></TableCell>
                   </TableRow>

@@ -2,15 +2,17 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { RoleGate } from "@/components/app/AppShell";
-import { Loading, StatusBadge } from "@/components/app/bits";
+import { Loading, StatusBadge, portalHead } from "@/components/app/bits";
 import { Layers, BookOpen, Users, ClipboardPen, GraduationCap } from "lucide-react";
 import { deptLabel, DEPARTMENTS, SCHOOL_NAME_AR } from "@/lib/school";
 import { assetUrl } from "@/lib/asset-url";
 import heroImg from "@/assets/classroom-learning.png.asset.json";
 import { useMe } from "@/lib/me";
+import { teacherClasses } from "@/lib/teacher-classes";
 
 export const Route = createFileRoute("/_authenticated/app/teacher/")({
   staticData: { sitemap: false },
+  head: () => portalHead("Teacher dashboard", "Your assigned classes and examination progress at Albani Katsina."),
   component: () => <RoleGate roles={["teacher"]}><TeacherHome /></RoleGate>,
 });
 
@@ -26,8 +28,7 @@ function TeacherHome() {
       const { data: items } = await supabase.from("result_items").select("exam_id, student_id, subject_id, status").eq("teacher_id", t.id);
       const a = (asg ?? []) as any[];
       const st = (students ?? []).filter((s) => a.some((x) => x.academic_year_id === s.academic_year_id && x.subjects?.department === s.department));
-      const perClass = new Map<string, { name: string; dept: string; count: number }>();
-      for (const s of st) { const k = `${s.department}:${s.academic_year_id}`; const y = a.find((x) => x.academic_year_id === s.academic_year_id); const cur = perClass.get(k) ?? { name: y?.academic_years?.name, dept: s.department, count: 0 }; cur.count++; perClass.set(k, cur); }
+      const perClass = teacherClasses(a, st);
       const pending = (exams ?? []).map((e: any) => {
         const subs = a.filter((x) => x.academic_year_id === e.academic_year_id && x.subjects?.department === e.department);
         const studs = st.filter((s) => s.academic_year_id === e.academic_year_id && s.department === e.department);
@@ -36,7 +37,7 @@ function TeacherHome() {
         const returned = (items ?? []).filter((i) => i.exam_id === e.id && i.status === "returned").length;
         return { ...e, required, done, returned };
       }).filter((e) => e.required > 0);
-      return { subjects: a.length, students: st.length, perClass: [...perClass.values()], pending };
+      return { subjects: a.length, students: st.length, perClass, pending };
     },
   });
   const stats = data ? [
@@ -93,11 +94,11 @@ function TeacherHome() {
           <h2 className="mb-4 font-serif text-xl font-semibold">My classes</h2>
           {!data.perClass.length ? <div className="card-surface p-6 text-sm text-muted-foreground">No subject assignments yet — ask the administrator.</div> : (
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {data.perClass.map((c, i) => (
-                <div key={i} className="card-surface flex items-center gap-4 p-5">
+              {data.perClass.map((c) => (
+                <Link key={c.key} to="/app/teacher/classes/$dept/$year" params={{ dept: c.dept, year: c.key.slice(c.key.indexOf(":") + 1) }} className="card-surface flex items-center gap-4 p-5 transition hover:border-primary/50">
                   <div className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-gold/15 text-gold"><GraduationCap className="h-6 w-6" /></div>
                   <div className="min-w-0"><p className="truncate font-semibold">{c.name}</p><p className="text-sm text-muted-foreground">{deptLabel(c.dept)} · {c.count} student{c.count === 1 ? "" : "s"}</p></div>
-                </div>))}
+                </Link>))}
             </div>
           )}
         </section>

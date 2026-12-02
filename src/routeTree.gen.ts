@@ -64,6 +64,7 @@ import { Route as ApiPublicMediaSplatRouteImport } from './routes/api/public/med
 import { Route as AuthenticatedAppStudentNewsIndexRouteImport } from './routes/_authenticated/app.student.news.index'
 import { Route as AuthenticatedAppStudentNewsIdRouteImport } from './routes/_authenticated/app.student.news.$id'
 import { Route as AuthenticatedAppTeacherResultsDeptRouteImport } from './routes/_authenticated/app.teacher.results.$dept'
+import { Route as AuthenticatedAppTeacherClassesDeptYearRouteImport } from './routes/_authenticated/app.teacher.classes.$dept.$year'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -369,6 +370,12 @@ const AuthenticatedAppTeacherResultsDeptRoute =
     path: '/teacher/results/$dept',
     getParentRoute: () => AuthenticatedAppRoute,
   } as any)
+const AuthenticatedAppTeacherClassesDeptYearRoute =
+  AuthenticatedAppTeacherClassesDeptYearRouteImport.update({
+    id: '/teacher/classes/$dept/$year',
+    path: '/teacher/classes/$dept/$year',
+    getParentRoute: () => AuthenticatedAppRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -425,6 +432,7 @@ export interface FileRoutesByFullPath {
   '/app/student/news/$id': typeof AuthenticatedAppStudentNewsIdRoute
   '/app/teacher/results/$dept': typeof AuthenticatedAppTeacherResultsDeptRoute
   '/app/student/news/': typeof AuthenticatedAppStudentNewsIndexRoute
+  '/app/teacher/classes/$dept/$year': typeof AuthenticatedAppTeacherClassesDeptYearRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -480,6 +488,7 @@ export interface FileRoutesByTo {
   '/app/student/news/$id': typeof AuthenticatedAppStudentNewsIdRoute
   '/app/teacher/results/$dept': typeof AuthenticatedAppTeacherResultsDeptRoute
   '/app/student/news': typeof AuthenticatedAppStudentNewsIndexRoute
+  '/app/teacher/classes/$dept/$year': typeof AuthenticatedAppTeacherClassesDeptYearRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -538,6 +547,7 @@ export interface FileRoutesById {
   '/_authenticated/app/student/news/$id': typeof AuthenticatedAppStudentNewsIdRoute
   '/_authenticated/app/teacher/results/$dept': typeof AuthenticatedAppTeacherResultsDeptRoute
   '/_authenticated/app/student/news/': typeof AuthenticatedAppStudentNewsIndexRoute
+  '/_authenticated/app/teacher/classes/$dept/$year': typeof AuthenticatedAppTeacherClassesDeptYearRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -596,6 +606,7 @@ export interface FileRouteTypes {
     | '/app/student/news/$id'
     | '/app/teacher/results/$dept'
     | '/app/student/news/'
+    | '/app/teacher/classes/$dept/$year'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -651,6 +662,7 @@ export interface FileRouteTypes {
     | '/app/student/news/$id'
     | '/app/teacher/results/$dept'
     | '/app/student/news'
+    | '/app/teacher/classes/$dept/$year'
   id:
     | '__root__'
     | '/'
@@ -708,6 +720,7 @@ export interface FileRouteTypes {
     | '/_authenticated/app/student/news/$id'
     | '/_authenticated/app/teacher/results/$dept'
     | '/_authenticated/app/student/news/'
+    | '/_authenticated/app/teacher/classes/$dept/$year'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -1117,6 +1130,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAppTeacherResultsDeptRouteImport
       parentRoute: typeof AuthenticatedAppRoute
     }
+    '/_authenticated/app/teacher/classes/$dept/$year': {
+      id: '/_authenticated/app/teacher/classes/$dept/$year'
+      path: '/teacher/classes/$dept/$year'
+      fullPath: '/app/teacher/classes/$dept/$year'
+      preLoaderRoute: typeof AuthenticatedAppTeacherClassesDeptYearRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
   }
 }
 
@@ -1157,6 +1177,7 @@ interface AuthenticatedAppRouteChildren {
   AuthenticatedAppStudentNewsIdRoute: typeof AuthenticatedAppStudentNewsIdRoute
   AuthenticatedAppTeacherResultsDeptRoute: typeof AuthenticatedAppTeacherResultsDeptRoute
   AuthenticatedAppStudentNewsIndexRoute: typeof AuthenticatedAppStudentNewsIndexRoute
+  AuthenticatedAppTeacherClassesDeptYearRoute: typeof AuthenticatedAppTeacherClassesDeptYearRoute
 }
 
 const AuthenticatedAppRouteChildren: AuthenticatedAppRouteChildren = {
@@ -1197,6 +1218,8 @@ const AuthenticatedAppRouteChildren: AuthenticatedAppRouteChildren = {
   AuthenticatedAppTeacherResultsDeptRoute:
     AuthenticatedAppTeacherResultsDeptRoute,
   AuthenticatedAppStudentNewsIndexRoute: AuthenticatedAppStudentNewsIndexRoute,
+  AuthenticatedAppTeacherClassesDeptYearRoute:
+    AuthenticatedAppTeacherClassesDeptYearRoute,
 }
 
 const AuthenticatedAppRouteWithChildren =
