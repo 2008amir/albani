@@ -1,0 +1,6 @@
+CREATE POLICY headmaster_teacher_membership_insert ON public.teacher_departments AS RESTRICTIVE FOR INSERT TO authenticated WITH CHECK(public.headmaster_teacher_access(auth.uid(),teacher_id,true));
+CREATE POLICY headmaster_teacher_membership_update ON public.teacher_departments AS RESTRICTIVE FOR UPDATE TO authenticated USING(public.headmaster_teacher_access(auth.uid(),teacher_id,true)) WITH CHECK(public.headmaster_teacher_access(auth.uid(),teacher_id,true));
+CREATE POLICY headmaster_teacher_membership_delete ON public.teacher_departments AS RESTRICTIVE FOR DELETE TO authenticated USING(public.headmaster_teacher_access(auth.uid(),teacher_id,true));
+CREATE POLICY headmaster_assignment_insert ON public.teacher_assignments AS RESTRICTIVE FOR INSERT TO authenticated WITH CHECK(public.headmaster_teacher_access(auth.uid(),teacher_id,false));
+CREATE POLICY headmaster_assignment_update ON public.teacher_assignments AS RESTRICTIVE FOR UPDATE TO authenticated USING(public.headmaster_teacher_access(auth.uid(),teacher_id,false)) WITH CHECK(public.headmaster_teacher_access(auth.uid(),teacher_id,false));
+CREATE POLICY headmaster_assignment_delete ON public.teacher_assignments AS RESTRICTIVE FOR DELETE TO authenticated USING(public.headmaster_teacher_access(auth.uid(),teacher_id,false));

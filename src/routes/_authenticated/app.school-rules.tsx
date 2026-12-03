@@ -16,7 +16,7 @@ import { useMe, canDo } from "@/lib/me";
 export const Route = createFileRoute("/_authenticated/app/school-rules")({
   staticData: { sitemap: false },
   head: () => portalHead("School Rules", "View and update the school rules shown on every student profile form."),
-  component: () => <RoleGate roles={["admin", "headmaster"]} module="students"><SchoolRules /></RoleGate>,
+  component: () => <RoleGate roles={["admin"]} module="students"><SchoolRules /></RoleGate>,
 });
 
 function SchoolRules() {

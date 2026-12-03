@@ -5,7 +5,7 @@ import { Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { RoleGate } from "@/components/app/AppShell";
-import { PageHeader, Loading, TableWrap, Confirm } from "@/components/app/bits";
+import { PageHeader, Loading, TableWrap, Confirm, portalHead } from "@/components/app/bits";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -14,9 +14,11 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { DEPARTMENTS, deptLabel, sanitizeYearCode, YEAR_CODE_RE, type Department } from "@/lib/school";
 import { useYears, useSubjects } from "@/lib/queries";
 import { useMe, canDo } from "@/lib/me";
+import { departmentOptions } from "@/lib/department-scope";
 
 export const Route = createFileRoute("/_authenticated/app/academic-years")({
   staticData: { sitemap: false },
+  head: () => portalHead("Academic years and subjects", "Manage class levels and department subjects at Albani Katsina."),
   component: () => <RoleGate roles={["admin", "headmaster"]} module="academic_years"><Years /></RoleGate>,
 });
 
@@ -79,7 +81,7 @@ function Years() {
         {canSubj && <form onSubmit={addSubject} className="card-surface space-y-3 p-5">
           <h2 className="font-semibold">Add subject</h2>
           <div><Label>Subject name</Label><Input value={sub.name} onChange={(e) => setSub({ ...sub, name: e.target.value })} /></div>
-          <div><Label>Department</Label><Select value={sub.department} onValueChange={(v) => setSub({ ...sub, department: v as Department })}><SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger><SelectContent>{DEPARTMENTS.map((d) => <SelectItem key={d.value} value={d.value}>{d.label}</SelectItem>)}</SelectContent></Select></div>
+          <div><Label>Department</Label><Select value={sub.department} onValueChange={(v) => setSub({ ...sub, department: v as Department })}><SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger><SelectContent>{departmentOptions(me).map((d) => <SelectItem key={d.value} value={d.value}>{d.label}</SelectItem>)}</SelectContent></Select></div>
           <div><Label>Academic year</Label><Select value={sub.academic_year_id} onValueChange={(v) => setSub({ ...sub, academic_year_id: v })}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="any">All years in department</SelectItem>{(years ?? []).map((yr) => <SelectItem key={yr.id} value={yr.id}>{yr.name}</SelectItem>)}</SelectContent></Select></div>
           <Button className="w-full"><Plus className="h-4 w-4" />Add subject</Button>
         </form>}
