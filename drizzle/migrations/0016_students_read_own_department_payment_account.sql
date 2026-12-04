@@ -1,0 +1,1 @@
+CREATE POLICY student_own_department_payment_account ON public.payment_accounts AS RESTRICTIVE FOR SELECT TO authenticated USING (public.my_student_id() IS NULL OR department=(SELECT s.department FROM public.students s WHERE s.id=public.my_student_id()));

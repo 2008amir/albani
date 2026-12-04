@@ -1,6 +1,6 @@
 # Roadmap
-- [ ] Separate payment details by department and verify student readback.
-- [ ] Enforce one headmaster per department and department-only access across data and account actions.
+- [x] Separate payment details by department and verify student readback.
+- [x] Enforce one headmaster per department and department-only access.
 - [x] Fix teacher marks entry and verify draft readback.
 - [x] Show all assigned teacher classes, including empty classes.
 - [x] Verify admin student deletion and registration-number reuse in preview.
