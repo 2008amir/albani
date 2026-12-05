@@ -9,3 +9,7 @@
 - [ ] Activate deletion on Vercel: waiting for publication of the updated Lovable server.
 - [x] Open each teacher class in a separate page listing every student and status.
 - Real wording for the parent and student undertakings (waiting on the school).
+- [ ] Remove years safely without destroying linked student/exam records.
+- [ ] Department-wide exams, single unpublished exam, and unpublished exam deletion.
+- [ ] Class-by-class teacher submission review and complete-mark publication gates.
+- [ ] Verify updated exam flow with signed-in accounts and tests.

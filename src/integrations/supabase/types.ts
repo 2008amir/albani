@@ -16,6 +16,7 @@ export type Database = {
     Tables: {
       academic_years: {
         Row: {
+          archived: boolean
           code: string
           code_new: string
           created_at: string
@@ -26,6 +27,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          archived?: boolean
           code?: string
           code_new: string
           created_at?: string
@@ -35,6 +37,7 @@ export type Database = {
           sort_order?: number
         }
         Update: {
+          archived?: boolean
           code?: string
           code_new?: string
           created_at?: string
@@ -130,6 +133,7 @@ export type Database = {
         Row: {
           academic_year_id: string
           ca_max: number
+          class_year_ids: string[]
           created_at: string
           created_by: string | null
           department: Database["public"]["Enums"]["department"]
@@ -145,6 +149,7 @@ export type Database = {
         Insert: {
           academic_year_id: string
           ca_max?: number
+          class_year_ids?: string[]
           created_at?: string
           created_by?: string | null
           department: Database["public"]["Enums"]["department"]
@@ -159,6 +164,7 @@ export type Database = {
         Update: {
           academic_year_id?: string
           ca_max?: number
+          class_year_ids?: string[]
           created_at?: string
           created_by?: string | null
           department?: Database["public"]["Enums"]["department"]
@@ -1372,8 +1378,19 @@ export type Database = {
         }
         Returns: boolean
       }
+      create_department_exam: {
+        Args: {
+          _ca_max: number
+          _department: Database["public"]["Enums"]["department"]
+          _exam_date: string
+          _exam_max: number
+          _name: string
+        }
+        Returns: string
+      }
       dashboard_stats: { Args: Record<PropertyKey, never>; Returns: Json }
       delete_student_record: { Args: { _student: string }; Returns: Json }
+      delete_unpublished_exam: { Args: { _exam: string }; Returns: undefined }
       ensure_fee_periods: { Args: { _student: string }; Returns: undefined }
       exam_completeness: {
         Args: { _exam: string }
@@ -1381,6 +1398,18 @@ export type Database = {
           missing: number
           required: number
           submitted: number
+        }[]
+      }
+      exam_teacher_progress: {
+        Args: { _exam: string }
+        Returns: {
+          class_name: string
+          required: number
+          subject_name: string
+          submitted: number
+          teacher_id: string
+          teacher_name: string
+          year_id: string
         }[]
       }
       grade_for: { Args: { _score: number }; Returns: string }
@@ -1432,6 +1461,11 @@ export type Database = {
           _year: string
         }
         Returns: undefined
+      }
+      remove_academic_year: { Args: { _year: string }; Returns: undefined }
+      save_teacher_exam_marks: {
+        Args: { _exam: string; _marks: Json; _submit: boolean }
+        Returns: number
       }
       set_my_photo: { Args: { _path: string }; Returns: undefined }
       student_qr_details: { Args: { _reg_no: string }; Returns: Json }

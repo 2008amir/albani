@@ -127,6 +127,13 @@
       "when": 1796455737915,
       "tag": "0017_fix_recursive_exam_read_policy",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796463832061,
+      "tag": "0018_department_exam_workflow",
+      "breakpoints": true
     }
   ]
 }
