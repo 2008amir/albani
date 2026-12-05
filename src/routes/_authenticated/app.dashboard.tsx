@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { supabase } from "@/integrations/supabase/client";
 import { RoleGate } from "@/components/app/AppShell";
+import { Button } from "@/components/ui/button";
 import { PageHeader, Loading, ErrorState, portalHead } from "@/components/app/bits";
 import { Users, GraduationCap, ArrowUpRight } from "lucide-react";
 import { assetUrl } from "@/lib/asset-url";
@@ -50,7 +51,7 @@ function Dashboard() {
   ];
   return (
     <div>
-      <PageHeader title="School overview" subtitle="Students, teachers and enrolment" />
+      <PageHeader title="School overview" subtitle="Students, teachers and enrolment" actions={me?.primaryRole === "admin" ? <Button variant="outline" asChild><Link to="/app/updated-students"><Users className="h-4 w-4" />Updated Students</Link></Button> : undefined} />
       <div className="relative overflow-hidden rounded-xl p-4 sm:p-6">
       <img src={assetUrl(heroImg.url)} alt="Students gathered in the school courtyard" className="absolute inset-0 h-full w-full object-cover" />
       <div className="absolute inset-0 bg-ink/70" />

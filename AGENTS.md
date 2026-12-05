@@ -30,6 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Project rules
+- Exam RLS uses a caller-scoped definer helper to break result-policy cycles; Updated Students validates forms and never exposes passwords, because hashes are irreversible.
 - tsconfig relaxes noImplicitReturns, exactOptionalPropertyTypes, noUncheckedIndexedAccess and noPropertyAccessFromIndexSignature: the imported eco-registration editor and the large admin UI are written against standard strict mode.
 - All authorization lives in the database (`public.can(uid, module, action)`, RLS, SECURITY DEFINER RPCs) or in `src/routes/api/public/portal-actions.ts`, which verifies the bearer token and calls `can`/`has_role` before privileged work; UI permission checks are cosmetic only.
 - Headmaster assignments live in `headmaster_departments`; restrictive RLS, guarded RPCs and portal-action resource checks enforce department boundaries, while shared website/configuration writes remain admin-only because those records have no department owner.

@@ -1,4 +1,6 @@
 # Roadmap
+- [x] Fix recursive examination/result access and verify signed-in loading.
+- [x] Add admin Updated Students page for completed profiles and full photo previews (passwords remain private).
 - [x] Separate payment details by department and verify student readback.
 - [x] Enforce one headmaster per department and department-only access.
 - [x] Fix teacher marks entry and verify draft readback.

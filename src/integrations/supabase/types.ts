@@ -1388,6 +1388,7 @@ export type Database = {
         Args: { _department: Database["public"]["Enums"]["department"] }
         Returns: undefined
       }
+      has_my_exam_result: { Args: { _exam: string }; Returns: boolean }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

@@ -39,7 +39,7 @@ const STAFF_NAV: NavItem[] = [
 ];
 
 function navFor(me: Me): NavItem[] {
-  if (me.primaryRole === "admin") return [...STAFF_NAV, { to: "/app/settings", label: "Settings", icon: Settings }];
+  if (me.primaryRole === "admin") return [...STAFF_NAV, { to: "/app/updated-students", label: "Updated Students", icon: Contact }, { to: "/app/settings", label: "Settings", icon: Settings }];
   if (me.primaryRole === "headmaster") return STAFF_NAV.filter((n) => !["/app/school-rules", "/app/undertaking-form"].includes(n.to) && (!n.module || canDo(me, n.module, "view")));
   if (me.primaryRole === "teacher") {
     const depts = me.teacher?.departments ?? [];
@@ -67,7 +67,7 @@ const ROLE_LABEL = { admin: "Administrator", headmaster: "Headmaster", teacher: 
 function SideNav({ me, onNavigate }: { me: Me; onNavigate?: () => void }) {
   const items = navFor(me);
   const groups = me.primaryRole === "admin" || me.primaryRole === "headmaster" ? [
-    { label: "School", items: items.filter((n) => ["/app/dashboard", "/app/teachers", "/app/students", "/app/graduated", "/app/school-rules", "/app/undertaking-form", "/app/results", "/app/academic-years"].includes(n.to)) },
+    { label: "School", items: items.filter((n) => ["/app/dashboard", "/app/teachers", "/app/students", "/app/updated-students", "/app/graduated", "/app/school-rules", "/app/undertaking-form", "/app/results", "/app/academic-years"].includes(n.to)) },
     { label: "Finance", items: items.filter((n) => ["/app/fees", "/app/registration-fees", "/app/reports"].includes(n.to)) },
     { label: "Website", items: items.filter((n) => ["/app/contacts", "/app/suggestions", "/app/staff", "/app/gallery", "/app/programmes", "/app/news"].includes(n.to)) },
     { label: "Administration", items: items.filter((n) => n.to === "/app/settings") },

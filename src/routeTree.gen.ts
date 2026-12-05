@@ -41,6 +41,7 @@ import { Route as AuthenticatedAppSettingsRouteImport } from './routes/_authenti
 import { Route as AuthenticatedAppStaffRouteImport } from './routes/_authenticated/app.staff'
 import { Route as AuthenticatedAppSuggestionsRouteImport } from './routes/_authenticated/app.suggestions'
 import { Route as AuthenticatedAppUndertakingFormRouteImport } from './routes/_authenticated/app.undertaking-form'
+import { Route as AuthenticatedAppUpdatedStudentsRouteImport } from './routes/_authenticated/app.updated-students'
 import { Route as ApiPublicPortalActionsRouteImport } from './routes/api/public/portal-actions'
 import { Route as ApiPublicPushDispatchRouteImport } from './routes/api/public/push-dispatch'
 import { Route as AuthenticatedAppNewsIndexRouteImport } from './routes/_authenticated/app.news.index'
@@ -236,6 +237,12 @@ const AuthenticatedAppUndertakingFormRoute =
     path: '/undertaking-form',
     getParentRoute: () => AuthenticatedAppRoute,
   } as any)
+const AuthenticatedAppUpdatedStudentsRoute =
+  AuthenticatedAppUpdatedStudentsRouteImport.update({
+    id: '/updated-students',
+    path: '/updated-students',
+    getParentRoute: () => AuthenticatedAppRoute,
+  } as any)
 const ApiPublicPortalActionsRoute = ApiPublicPortalActionsRouteImport.update({
   id: '/api/public/portal-actions',
   path: '/api/public/portal-actions',
@@ -408,6 +415,7 @@ export interface FileRoutesByFullPath {
   '/app/staff': typeof AuthenticatedAppStaffRoute
   '/app/suggestions': typeof AuthenticatedAppSuggestionsRoute
   '/app/undertaking-form': typeof AuthenticatedAppUndertakingFormRoute
+  '/app/updated-students': typeof AuthenticatedAppUpdatedStudentsRoute
   '/api/public/portal-actions': typeof ApiPublicPortalActionsRoute
   '/api/public/push-dispatch': typeof ApiPublicPushDispatchRoute
   '/app/': typeof AuthenticatedAppIndexRoute
@@ -464,6 +472,7 @@ export interface FileRoutesByTo {
   '/app/staff': typeof AuthenticatedAppStaffRoute
   '/app/suggestions': typeof AuthenticatedAppSuggestionsRoute
   '/app/undertaking-form': typeof AuthenticatedAppUndertakingFormRoute
+  '/app/updated-students': typeof AuthenticatedAppUpdatedStudentsRoute
   '/api/public/portal-actions': typeof ApiPublicPortalActionsRoute
   '/api/public/push-dispatch': typeof ApiPublicPushDispatchRoute
   '/app': typeof AuthenticatedAppIndexRoute
@@ -523,6 +532,7 @@ export interface FileRoutesById {
   '/_authenticated/app/staff': typeof AuthenticatedAppStaffRoute
   '/_authenticated/app/suggestions': typeof AuthenticatedAppSuggestionsRoute
   '/_authenticated/app/undertaking-form': typeof AuthenticatedAppUndertakingFormRoute
+  '/_authenticated/app/updated-students': typeof AuthenticatedAppUpdatedStudentsRoute
   '/api/public/portal-actions': typeof ApiPublicPortalActionsRoute
   '/api/public/push-dispatch': typeof ApiPublicPushDispatchRoute
   '/_authenticated/app/': typeof AuthenticatedAppIndexRoute
@@ -582,6 +592,7 @@ export interface FileRouteTypes {
     | '/app/staff'
     | '/app/suggestions'
     | '/app/undertaking-form'
+    | '/app/updated-students'
     | '/api/public/portal-actions'
     | '/api/public/push-dispatch'
     | '/app/'
@@ -638,6 +649,7 @@ export interface FileRouteTypes {
     | '/app/staff'
     | '/app/suggestions'
     | '/app/undertaking-form'
+    | '/app/updated-students'
     | '/api/public/portal-actions'
     | '/api/public/push-dispatch'
     | '/app'
@@ -696,6 +708,7 @@ export interface FileRouteTypes {
     | '/_authenticated/app/staff'
     | '/_authenticated/app/suggestions'
     | '/_authenticated/app/undertaking-form'
+    | '/_authenticated/app/updated-students'
     | '/api/public/portal-actions'
     | '/api/public/push-dispatch'
     | '/_authenticated/app/'
@@ -969,6 +982,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAppUndertakingFormRouteImport
       parentRoute: typeof AuthenticatedAppRoute
     }
+    '/_authenticated/app/updated-students': {
+      id: '/_authenticated/app/updated-students'
+      path: '/updated-students'
+      fullPath: '/app/updated-students'
+      preLoaderRoute: typeof AuthenticatedAppUpdatedStudentsRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
     '/api/public/portal-actions': {
       id: '/api/public/portal-actions'
       path: '/api/public/portal-actions'
@@ -1156,6 +1176,7 @@ interface AuthenticatedAppRouteChildren {
   AuthenticatedAppStaffRoute: typeof AuthenticatedAppStaffRoute
   AuthenticatedAppSuggestionsRoute: typeof AuthenticatedAppSuggestionsRoute
   AuthenticatedAppUndertakingFormRoute: typeof AuthenticatedAppUndertakingFormRoute
+  AuthenticatedAppUpdatedStudentsRoute: typeof AuthenticatedAppUpdatedStudentsRoute
   AuthenticatedAppIndexRoute: typeof AuthenticatedAppIndexRoute
   AuthenticatedAppNewsIdRoute: typeof AuthenticatedAppNewsIdRoute
   AuthenticatedAppPaymentsIdRoute: typeof AuthenticatedAppPaymentsIdRoute
@@ -1196,6 +1217,7 @@ const AuthenticatedAppRouteChildren: AuthenticatedAppRouteChildren = {
   AuthenticatedAppStaffRoute: AuthenticatedAppStaffRoute,
   AuthenticatedAppSuggestionsRoute: AuthenticatedAppSuggestionsRoute,
   AuthenticatedAppUndertakingFormRoute: AuthenticatedAppUndertakingFormRoute,
+  AuthenticatedAppUpdatedStudentsRoute: AuthenticatedAppUpdatedStudentsRoute,
   AuthenticatedAppIndexRoute: AuthenticatedAppIndexRoute,
   AuthenticatedAppNewsIdRoute: AuthenticatedAppNewsIdRoute,
   AuthenticatedAppPaymentsIdRoute: AuthenticatedAppPaymentsIdRoute,
