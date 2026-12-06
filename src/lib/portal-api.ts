@@ -20,8 +20,8 @@ export function portalApiUrl(origin?: string, configuredUrl?: string): string {
 type ActionResponse<T> = { data: T } | { error: string };
 
 export function portalActionError(action: PortalActionName, message: string) {
-  if (action === "deleteStudent" && message === "Please check the information and try again.") {
-    return "The live school server has not received the student deletion update yet. Publish the updated Lovable app, then try again.";
+  if ((action === "deleteStudent" || action === "deleteAcademicYear") && message === "Please check the information and try again.") {
+    return "The live school server has not received the deletion update yet. Publish the updated Lovable app, then try again.";
   }
   return message;
 }

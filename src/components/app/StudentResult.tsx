@@ -9,10 +9,12 @@ export function StudentResultSheet({ examId, student }: { examId: string; studen
     queryKey: ["my-result", examId, student.id],
     queryFn: async () => {
       const [r, items] = await Promise.all([
-        supabase.from("results").select("*, exams(name, exam_date, published_at, ca_max, exam_max, academic_years(name))").eq("exam_id", examId).eq("student_id", student.id).maybeSingle(),
+        supabase.from("results").select("*, academic_years(name), exams(name, exam_date, published_at, ca_max, exam_max, academic_year_id, academic_years(name))").eq("exam_id", examId).eq("student_id", student.id).maybeSingle(),
         supabase.from("result_items").select("*, subjects(name)").eq("exam_id", examId).eq("student_id", student.id),
       ]);
-      const { count } = await supabase.from("results").select("id", { count: "exact", head: true }).eq("exam_id", examId);
+      let countQuery = supabase.from("results").select("id", { count: "exact", head: true }).eq("exam_id", examId);
+      if (r.data?.class_year_id) countQuery = countQuery.eq("class_year_id", r.data.class_year_id);
+      const { count } = await countQuery;
       return { r: r.data as any, items: (items.data ?? []).sort((a: any, b: any) => (a.subjects?.name ?? "").localeCompare(b.subjects?.name ?? "")), count };
     },
   });
@@ -30,7 +32,7 @@ export function StudentResultSheet({ examId, student }: { examId: string; studen
         <p><span className="text-muted-foreground">Student:</span> <strong>{studentName(student)}</strong></p>
         <p><span className="text-muted-foreground">Reg. number:</span> <strong className="font-mono">{student.reg_no}</strong></p>
         <p><span className="text-muted-foreground">Department:</span> {deptLabel(student.department)}</p>
-        <p><span className="text-muted-foreground">Academic year:</span> {r.exams?.academic_years?.name}</p>
+        <p><span className="text-muted-foreground">Academic year:</span> {r.academic_years?.name ?? r.exams?.academic_years?.name}</p>
         <p><span className="text-muted-foreground">Examination:</span> {r.exams?.name}</p>
         <p><span className="text-muted-foreground">Published:</span> {fmtDate(r.published_at)}</p>
       </div>
@@ -48,6 +50,6 @@ export function StudentResultSheet({ examId, student }: { examId: string; studen
 export function useMyResults(studentId: string) {
   return useQuery({
     queryKey: ["my-results", studentId],
-    queryFn: async () => (await supabase.from("results").select("*, exams(name, exam_date, academic_years(name))").eq("student_id", studentId).order("published_at", { ascending: false })).data ?? [],
+    queryFn: async () => (await supabase.from("results").select("*, academic_years(name), exams(name, exam_date, academic_years(name))").eq("student_id", studentId).order("published_at", { ascending: false })).data ?? [],
   });
 }

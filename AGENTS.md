@@ -40,7 +40,7 @@ use the editor.
 - Students sign in with reg number mapped to a synthetic email (`studentEmail()` in `src/lib/school.ts`).
 - Website media lives in the private `media` bucket and is served through `/api/public/media/*` (workspace blocks public buckets); payment proofs live in private `payment-proofs` and are read via signed URLs.
 - The rich-text editor is the eco-registration `RichEditor` (Tiptap) copied into `src/components/editor/`; render saved HTML only via `RichContent` (sanitized with DOMPurify).
-- Academic years double as class levels (students, subjects, exams and teacher assignments are scoped by department + academic year).
+- Academic years are classes; exam class_year_ids defines department-wide scope. TeacherExamSheet saves via guarded sheet RPCs, so drafts persist and incomplete sheets cannot submit.
 - Teacher dashboard classes are derived from assignments, not student rows, so empty assigned classes remain visible.
 - Teacher class rosters use a narrow authenticated RPC that checks active teacher assignments and returns only names, registration numbers and statuses, preserving ordinary student RLS.
 - Mark input updates merge against the latest edit state, preventing one field from overwriting the other during rapid entry.

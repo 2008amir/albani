@@ -33,8 +33,8 @@ const REPORTS: Record<string, { label: string; run: () => Promise<Report> }> = {
     return { title: "Department statistics", cols: ["Department", "Students", "Teachers"], rows: [["Islamiyya", s.tsi, s.tti], ["Tahfiz", s.tst, s.ttt], ["Extra Lesson", s.tse, s.tte], ["Total", s.ts, s.tt]] };
   } },
   results: { label: "Examination results (all published)", run: async () => {
-    const { data, error } = await supabase.from("results").select("*, students(reg_no, first_name, second_name, other_name, department), exams(name, academic_years(name))").order("exam_id").order("position"); if (error) throw error;
-    return { title: "Examination results", cols: ["Exam", "Year", "Reg. number", "Student", "Department", "Total", "Average", "Position"], rows: data.map((r: any) => [r.exams?.name, r.exams?.academic_years?.name, r.students?.reg_no, studentName(r.students), deptLabel(r.students?.department), Number(r.total), Number(r.average), r.position]) };
+    const { data, error } = await supabase.from("results").select("*, academic_years(name), students(reg_no, first_name, second_name, other_name, department), exams(name, academic_years(name))").order("exam_id").order("position"); if (error) throw error;
+    return { title: "Examination results", cols: ["Exam", "Year", "Reg. number", "Student", "Department", "Total", "Average", "Position"], rows: data.map((r: any) => [r.exams?.name, r.academic_years?.name ?? r.exams?.academic_years?.name, r.students?.reg_no, studentName(r.students), deptLabel(r.students?.department), Number(r.total), Number(r.average), r.position]) };
   } },
   collections: { label: "Fee collection (verified payments)", run: async () => {
     const { data, error } = await supabase.from("payments").select("*, students(reg_no, first_name, second_name, other_name)").eq("status", "verified").order("verified_at", { ascending: false }); if (error) throw error;

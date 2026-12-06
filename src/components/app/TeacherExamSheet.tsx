@@ -51,6 +51,7 @@ function SheetEditor({ exam, year, subject, title, userId, onBack, data }: Sheet
   const savedRevision = useRef(0);
   const queue = useRef<Promise<void>>(Promise.resolve());
   const freeze = useRef(locked);
+  freeze.current = locked || submitting;
   const cacheKey = `school-marks:${userId}:${exam.id}:${year}:${subject}`;
 
   const persist = (explicit = false) => {
@@ -119,7 +120,7 @@ function SheetEditor({ exam, year, subject, title, userId, onBack, data }: Sheet
   };
   return <div className="space-y-4">
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <Button variant="ghost" onClick={async () => { await persist(true); onBack(); }}><ArrowLeft className="h-4 w-4" />Classes and subjects</Button>
+      <Button variant="ghost" disabled={submitting} onClick={async () => { await persist(true); onBack(); }}><ArrowLeft className="h-4 w-4" />Classes and subjects</Button>
       <h2 className="font-semibold">{title}</h2>
       <span role="status" className="text-sm text-muted-foreground">{locked ? "Submitted / read only" : saveState}</span>
       {!locked && <div className="flex gap-2"><Button variant="outline" disabled={submitting} onClick={() => { void persist(true); }}><Save className="h-4 w-4" />Save draft</Button><Confirm title={`Submit ${title}?`} body="Every student must have both CA and Exam marks. Submitted marks are locked until returned." confirmLabel="Submit" onConfirm={submit} trigger={<Button disabled={!complete || submitting}><Send className="h-4 w-4" />Submit</Button>} /></div>}

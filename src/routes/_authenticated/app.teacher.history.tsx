@@ -23,12 +23,12 @@ function History() {
   const { data, isLoading } = useQuery({
     enabled: !!t,
     queryKey: ["teacher-history", t?.id],
-    queryFn: async () => (await supabase.from("result_items").select("*, exams(id, name, department, status, academic_year_id, academic_years(name)), students(reg_no, first_name, second_name, other_name, academic_year_id, academic_years(name)), subjects(name)").eq("teacher_id", t?.id ?? "").order("updated_at", { ascending: false }).limit(1000)).data ?? [],
+    queryFn: async () => (await supabase.from("result_items").select("*, academic_years(name), exams(id, name, department, status, academic_year_id, academic_years(name)), students(reg_no, first_name, second_name, other_name, academic_year_id, academic_years(name)), subjects(name)").eq("teacher_id", t?.id ?? "").order("updated_at", { ascending: false }).limit(1000)).data ?? [],
   });
   const all = (data ?? []) as any[];
   const exams = [...new Map(all.map((i) => [i.exams?.id, i.exams])).values()].filter(Boolean);
-  const years = [...new Map(all.map((i) => [i.students?.academic_year_id, i.students?.academic_years?.name])).entries()];
-  const rows = all.filter((i) => (f.exam === "all" || i.exam_id === f.exam) && (f.dept === "all" || i.exams?.department === f.dept) && (f.year === "all" || i.students?.academic_year_id === f.year)
+  const years = [...new Map(all.map((i) => [i.class_year_id ?? i.exams?.academic_year_id, i.academic_years?.name ?? i.exams?.academic_years?.name])).entries()];
+  const rows = all.filter((i) => (f.exam === "all" || i.exam_id === f.exam) && (f.dept === "all" || i.exams?.department === f.dept) && (f.year === "all" || (i.class_year_id ?? i.exams?.academic_year_id) === f.year)
     && (f.status === "all" || i.status === f.status) && (!f.date || (i.submitted_at ?? i.updated_at).startsWith(f.date)));
   return (
     <div>
@@ -43,7 +43,7 @@ function History() {
       {isLoading ? <Loading /> : !rows.length ? <EmptyState title="No submissions found" /> : (
         <TableWrap><Table><TableHeader><TableRow><TableHead>Exam</TableHead><TableHead>Class</TableHead><TableHead>Reg. number</TableHead><TableHead>Student</TableHead><TableHead>Subject</TableHead><TableHead>CA</TableHead><TableHead>Exam</TableHead><TableHead>Total</TableHead><TableHead>Grade</TableHead><TableHead>Submitted</TableHead><TableHead>Status</TableHead></TableRow></TableHeader>
           <TableBody>{rows.map((i) => (
-            <TableRow key={i.id}><TableCell>{i.exams?.name}</TableCell><TableCell>{i.students?.academic_years?.name}</TableCell><TableCell className="font-mono text-xs">{i.students?.reg_no}</TableCell><TableCell>{i.students && studentName(i.students)}</TableCell><TableCell>{i.subjects?.name}</TableCell>
+            <TableRow key={i.id}><TableCell>{i.exams?.name}</TableCell><TableCell>{i.academic_years?.name ?? i.exams?.academic_years?.name}</TableCell><TableCell className="font-mono text-xs">{i.students?.reg_no}</TableCell><TableCell>{i.students && studentName(i.students)}</TableCell><TableCell>{i.subjects?.name}</TableCell>
               <TableCell>{i.ca != null ? Number(i.ca) : "—"}</TableCell><TableCell>{i.exam != null ? Number(i.exam) : "—"}</TableCell><TableCell>{Number(i.total)}</TableCell><TableCell>{i.grade}</TableCell><TableCell className="whitespace-nowrap text-xs">{fmtDateTime(i.submitted_at)}</TableCell>
               <TableCell><StatusBadge status={i.exams?.status === "published" ? "published" : i.status} /></TableCell></TableRow>))}</TableBody></Table></TableWrap>
       )}

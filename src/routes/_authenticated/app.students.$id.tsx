@@ -5,7 +5,7 @@ import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { RoleGate } from "@/components/app/AppShell";
-import { PageHeader, Loading, ErrorState, StatusBadge, Confirm, TableWrap, errMsg } from "@/components/app/bits";
+import { PageHeader, Loading, ErrorState, StatusBadge, Confirm, TableWrap, errMsg, portalHead } from "@/components/app/bits";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -22,6 +22,7 @@ import { Download } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/app/students/$id")({
   staticData: { sitemap: false },
+  head: () => portalHead("Student record", "Review student profiles, class history and results at Albani Katsina."),
   component: () => <RoleGate roles={["admin", "headmaster"]} module="students"><StudentDetail /></RoleGate>,
 });
 
@@ -44,7 +45,7 @@ function StudentDetail() {
     queryFn: async () => {
       const [enr, res, pay] = await Promise.all([
         supabase.from("student_enrollments").select("*, academic_years(name)").eq("student_id", id).order("started_at"),
-        supabase.from("results").select("*, exams(name, exam_date, academic_years(name))").eq("student_id", id).order("published_at", { ascending: false }),
+        supabase.from("results").select("*, academic_years(name), exams(name, exam_date, academic_years(name))").eq("student_id", id).order("published_at", { ascending: false }),
         supabase.from("payments").select("*").eq("student_id", id).order("submitted_at", { ascending: false }),
       ]);
       return { enr: enr.data ?? [], res: res.data ?? [], pay: pay.data ?? [] };
@@ -129,7 +130,7 @@ function StudentDetail() {
         <div><h2 className="mb-3 font-semibold">Published results</h2>
           <TableWrap><Table><TableHeader><TableRow><TableHead>Exam</TableHead><TableHead>Year</TableHead><TableHead>Total</TableHead><TableHead>Position</TableHead></TableRow></TableHeader>
             <TableBody>{!history?.res.length ? <TableRow><TableCell colSpan={4} className="text-center text-muted-foreground">No published results</TableCell></TableRow> : history.res.map((r: any) => (
-              <TableRow key={r.id}><TableCell><Link to="/app/results/$examId" params={{ examId: r.exam_id }} className="hover:text-primary">{r.exams?.name}</Link></TableCell><TableCell>{r.exams?.academic_years?.name}</TableCell><TableCell>{Number(r.total)}</TableCell><TableCell>{r.position}</TableCell></TableRow>))}</TableBody></Table></TableWrap></div>
+              <TableRow key={r.id}><TableCell><Link to="/app/results/$examId" params={{ examId: r.exam_id }} className="hover:text-primary">{r.exams?.name}</Link></TableCell><TableCell>{r.academic_years?.name ?? r.exams?.academic_years?.name}</TableCell><TableCell>{Number(r.total)}</TableCell><TableCell>{r.position}</TableCell></TableRow>))}</TableBody></Table></TableWrap></div>
         <div><h2 className="mb-3 font-semibold">Payments</h2>
           <TableWrap><Table><TableHeader><TableRow><TableHead>Type</TableHead><TableHead>Amount</TableHead><TableHead>Submitted</TableHead><TableHead>Status</TableHead></TableRow></TableHeader>
             <TableBody>{!history?.pay.length ? <TableRow><TableCell colSpan={4} className="text-center text-muted-foreground">No payments</TableCell></TableRow> : history.pay.map((p: any) => (

@@ -141,6 +141,27 @@
       "when": 1796534326626,
       "tag": "0019_teacher_sheets_and_year_cleanup",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796536517264,
+      "tag": "0020_exam_class_result_snapshots",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1796536776238,
+      "tag": "0021_exam_access_and_publication_guards",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1796536877176,
+      "tag": "0022_fix_year_cleanup_record_alias",
+      "breakpoints": true
     }
   ]
 }

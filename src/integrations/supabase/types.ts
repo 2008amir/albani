@@ -797,6 +797,7 @@ export type Database = {
       result_items: {
         Row: {
           ca: number | null
+          class_year_id: string | null
           exam: number | null
           exam_id: string
           grade: string | null
@@ -813,6 +814,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           ca?: number | null
+          class_year_id?: string | null
           exam?: number | null
           exam_id: string
           grade?: string | null
@@ -828,6 +830,7 @@ export type Database = {
         }
         Update: {
           ca?: number | null
+          class_year_id?: string | null
           exam?: number | null
           exam_id?: string
           grade?: string | null
@@ -842,6 +845,13 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "result_items_class_year_id_fkey"
+            columns: ["class_year_id"]
+            isOneToOne: false
+            referencedRelation: "academic_years"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "result_items_exam_id_fkey"
             columns: ["exam_id"]
@@ -875,6 +885,7 @@ export type Database = {
       results: {
         Row: {
           average: number
+          class_year_id: string | null
           exam_id: string
           id: string
           position: number
@@ -886,6 +897,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           average: number
+          class_year_id?: string | null
           exam_id: string
           id?: string
           position: number
@@ -896,6 +908,7 @@ export type Database = {
         }
         Update: {
           average?: number
+          class_year_id?: string | null
           exam_id?: string
           id?: string
           position?: number
@@ -905,6 +918,13 @@ export type Database = {
           total?: number
         }
         Relationships: [
+          {
+            foreignKeyName: "results_class_year_id_fkey"
+            columns: ["class_year_id"]
+            isOneToOne: false
+            referencedRelation: "academic_years"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "results_exam_id_fkey"
             columns: ["exam_id"]
@@ -1464,6 +1484,15 @@ export type Database = {
         Returns: undefined
       }
       remove_academic_year: { Args: { _year: string }; Returns: undefined }
+      return_exam_sheet: {
+        Args: {
+          _exam: string
+          _subject: string
+          _teacher: string
+          _year: string
+        }
+        Returns: undefined
+      }
       save_teacher_exam_marks: {
         Args: { _exam: string; _marks: Json; _submit: boolean }
         Returns: number
@@ -1480,6 +1509,10 @@ export type Database = {
       }
       set_my_photo: { Args: { _path: string }; Returns: undefined }
       student_qr_details: { Args: { _reg_no: string }; Returns: Json }
+      teacher_can_read_exam_item: {
+        Args: { _exam: string; _student: string; _subject: string }
+        Returns: boolean
+      }
       teacher_class_students: {
         Args: {
           _department: Database["public"]["Enums"]["department"]

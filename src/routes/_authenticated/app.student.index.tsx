@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { RoleGate } from "@/components/app/AppShell";
-import { Loading } from "@/components/app/bits";
+import { Loading, portalHead } from "@/components/app/bits";
 import { useMyResults } from "@/components/app/StudentResult";
 import { deptLabel, fmtDate, studentName, SCHOOL_NAME_AR } from "@/lib/school";
 import { useMe } from "@/lib/me";
@@ -11,6 +11,7 @@ import heroImg from "@/assets/quran-classroom.png.asset.json";
 
 export const Route = createFileRoute("/_authenticated/app/student/")({
   staticData: { sitemap: false },
+  head: () => portalHead("Student dashboard", "Your school profile and latest class results at Albani Katsina."),
   component: () => <RoleGate roles={["student"]}><StudentHome /></RoleGate>,
 });
 
@@ -22,7 +23,7 @@ function StudentHome() {
     queryKey: ["my-subjects", s.department, s.academic_year_id],
     queryFn: async () => (await supabase.from("subjects").select("id, academic_year_id").eq("department", s.department)).data?.filter((x) => !x.academic_year_id || x.academic_year_id === s.academic_year_id).length ?? 0,
   });
-  const years = [...new Set((results ?? []).map((r: any) => r.exams?.academic_years?.name))];
+  const years = [...new Set((results ?? []).map((r: any) => (r.academic_years?.name ?? r.exams?.academic_years?.name)))];
   return (
     <div className="space-y-6">
       <div className="relative overflow-hidden rounded-lg p-6 text-ink-foreground sm:p-8">
@@ -43,7 +44,7 @@ function StudentHome() {
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {results.slice(0, 3).map((r: any) => (
               <Link key={r.id} to="/app/student/results" search={{ exam: r.exam_id }} className="card-surface p-5 transition-colors hover:border-primary/40">
-                <p className="text-xs uppercase tracking-wider text-muted-foreground">{fmtDate(r.exams?.exam_date)} · {r.exams?.academic_years?.name}</p>
+                <p className="text-xs uppercase tracking-wider text-muted-foreground">{fmtDate(r.exams?.exam_date)} · {(r.academic_years?.name ?? r.exams?.academic_years?.name)}</p>
                 <p className="mt-2 font-semibold">{r.exams?.name}</p>
                 <div className="mt-4 flex gap-6"><div><p className="text-xs text-muted-foreground">Total</p><p className="font-serif text-2xl font-semibold">{Number(r.total)}</p></div><div><p className="text-xs text-muted-foreground">Position</p><p className="font-serif text-2xl font-semibold">{r.position}</p></div></div>
               </Link>
