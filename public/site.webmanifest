@@ -1,0 +1,14 @@
+{
+  "name": "Albani Katsina - Islamic and Quran Memorization School",
+  "short_name": "Albani Katsina",
+  "description": "The home of Quran and Sunnah. Islamic knowledge, Qur'an memorisation and supporting academic lessons.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b3d20",
+  "theme_color": "#13881e",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/maskable-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
