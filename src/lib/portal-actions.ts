@@ -25,6 +25,7 @@ export const createStudentSchema = z.object({
 });
 
 export const deleteStudentSchema = z.object({ student_id: z.string().uuid() });
+export const deleteAcademicYearSchema = z.object({ year_id: z.string().uuid(), confirmed: z.literal(true) });
 
 export const setStudentStatusSchema = z.object({
   student_id: z.string().uuid(),
@@ -62,6 +63,7 @@ export const portalActionSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("createStudent"), data: createStudentSchema }),
   z.object({ action: z.literal("setStudentStatus"), data: setStudentStatusSchema }),
   z.object({ action: z.literal("deleteStudent"), data: deleteStudentSchema }),
+  z.object({ action: z.literal("deleteAcademicYear"), data: deleteAcademicYearSchema }),
   z.object({ action: z.literal("setTeacherActive"), data: setTeacherActiveSchema }),
   z.object({ action: z.literal("resetUserPassword"), data: resetUserPasswordSchema }),
   z.object({ action: z.literal("createHeadmaster"), data: createHeadmasterSchema }),

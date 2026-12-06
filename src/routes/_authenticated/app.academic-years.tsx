@@ -15,6 +15,7 @@ import { DEPARTMENTS, deptLabel, sanitizeYearCode, YEAR_CODE_RE, type Department
 import { useYears, useSubjects } from "@/lib/queries";
 import { useMe, canDo } from "@/lib/me";
 import { departmentOptions } from "@/lib/department-scope";
+import { deleteAcademicYear } from "@/lib/admin.functions";
 
 export const Route = createFileRoute("/_authenticated/app/academic-years")({
   staticData: { sitemap: false },
@@ -41,9 +42,12 @@ function Years() {
     setY({ name: "", code: "", sort_order: "0" }); qc.invalidateQueries({ queryKey: ["academic-years"] }); toast.success("Academic year added");
   };
   const delYear = async (id: string) => {
-    const { error } = await supabase.from("academic_years").delete().eq("id", id);
-    if (error) return toast.error(error.code === "23503" ? "This year has students or exams and cannot be deleted" : error.message);
-    qc.invalidateQueries({ queryKey: ["academic-years"] });
+    try {
+      const result = await deleteAcademicYear({ data: { year_id: id, confirmed: true } });
+      await qc.invalidateQueries();
+      toast.success(`Year deleted with ${result.students_deleted} students and ${result.exams_deleted} exams`);
+      if (result.cleanup_failed) toast.warning("Year records deleted, but some account or file cleanup needs retrying.");
+    } catch (error) { toast.error(error instanceof Error ? error.message : "Could not delete the year"); }
   };
   const addSubject = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -74,7 +78,7 @@ function Years() {
           <TableWrap><Table><TableHeader><TableRow><TableHead>Name</TableHead><TableHead>Code</TableHead><TableHead>Order</TableHead><TableHead /></TableRow></TableHeader>
             <TableBody>{!years?.length ? <TableRow><TableCell colSpan={4} className="text-center text-muted-foreground">No academic years yet</TableCell></TableRow> : years.map((yr) => (
               <TableRow key={yr.id}><TableCell className="font-medium">{yr.name}</TableCell><TableCell className="font-mono">{yr.code_new}</TableCell><TableCell>{yr.sort_order}</TableCell>
-                <TableCell className="text-right">{canEdit && <Confirm title="Delete this academic year?" destructive confirmLabel="Delete" onConfirm={() => delYear(yr.id)} trigger={<Button size="icon" variant="ghost" aria-label="Delete"><Trash2 className="h-4 w-4" /></Button>} />}</TableCell></TableRow>))}</TableBody></Table></TableWrap>
+                <TableCell className="text-right">{canEdit && <Confirm title={`Permanently delete ${yr.name} and all its contents?`} body="This deletes its students and sign-in accounts, photos, payments, forms, subjects, assignments and exams. Department exams covering this year are deleted for all their classes. This cannot be undone." destructive confirmLabel="Delete year and contents" onConfirm={() => delYear(yr.id)} trigger={<Button size="icon" variant="ghost" aria-label={`Delete ${yr.name}`}><Trash2 className="h-4 w-4" /></Button>} />}</TableCell></TableRow>))}</TableBody></Table></TableWrap>
         </div>
       </section>
       <section className="grid gap-6 lg:grid-cols-3">

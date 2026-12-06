@@ -226,6 +226,32 @@ export const Route = createFileRoute("/api/public/portal-actions")({
               return json({ data: { id: student.id, reg_no: regNo } });
             }
 
+            case "deleteAcademicYear": {
+              await assertCan(ctx, "academic_years", "edit");
+              await assertAdmin(ctx);
+              const a = await privileged();
+              const { data, error } = await a.rpc("delete_academic_year_contents", { _year: input.data.year_id });
+              if (error || !data) throw new ActionError(error?.message ?? "Could not delete the year");
+              const removed = data as unknown as { students: { user_id: string | null; photo_path: string | null }[]; proof_paths: string[]; exams_deleted: number };
+              let cleanupFailed = 0;
+              for (const student of removed.students) {
+                if (student.photo_path) {
+                  const { error } = await a.storage.from("media").remove([student.photo_path]);
+                  if (error) cleanupFailed++;
+                }
+                if (student.user_id) {
+                  const { error } = await a.auth.admin.deleteUser(student.user_id);
+                  if (error) cleanupFailed++;
+                }
+              }
+              if (removed.proof_paths.length) {
+                const { error } = await a.storage.from("payment-proofs").remove(removed.proof_paths);
+                if (error) cleanupFailed++;
+              }
+              await audit(userId, "delete_academic_year", "academic_years", input.data.year_id, removed, null);
+              return json({ data: { students_deleted: removed.students.length, exams_deleted: removed.exams_deleted, cleanup_failed: cleanupFailed } });
+            }
+
             case "deleteStudent": {
               await assertCan(ctx, "students", "delete");
               await assertStudent(ctx, input.data.student_id);

@@ -40,10 +40,10 @@ function Results() {
   const { data: latestRows } = useQuery({
     enabled: !!latest && !all,
     queryKey: ["results", latest?.id],
-    queryFn: async () => (await supabase.from("results").select("*, students(id, reg_no, first_name, second_name, other_name, department)").eq("exam_id", latest!.id).order("position")).data ?? [],
+    queryFn: async () => (await supabase.from("results").select("*, students(id, reg_no, first_name, second_name, other_name, department)").eq("exam_id", (latest?.id ?? "")).order("position")).data ?? [],
   });
   const filteredExams = useMemo(() => (exams ?? []).filter((e) =>
-    (f.dept === "all" || e.department === f.dept) && (f.year === "all" || e.academic_year_id === f.year) && (!f.date || (e.published_at ?? "").startsWith(f.date))), [exams, f]);
+    (f.dept === "all" || e.department === f.dept) && (f.year === "all" || e.class_year_ids?.includes(f.year)) && (!f.date || (e.published_at ?? "").startsWith(f.date))), [exams, f]);
   const rows = (latestRows ?? []).filter((r: any) => !f.reg || r.students?.reg_no?.toLowerCase().includes(f.reg.toLowerCase()));
 
   return (
@@ -61,13 +61,13 @@ function Results() {
       </FilterToolbar>
       {isLoading ? <Loading /> : error ? <ErrorState error={error} /> : all || !latest ? (
         !filteredExams.length ? <EmptyState title="No examinations" body="Create an exam to start a result-entry cycle." /> : (
-          <TableWrap><Table><TableHeader><TableRow><TableHead>Examination</TableHead><TableHead>Department</TableHead><TableHead>Academic year</TableHead><TableHead>Exam date</TableHead><TableHead>Published</TableHead><TableHead>Status</TableHead></TableRow></TableHeader>
+          <TableWrap><Table><TableHeader><TableRow><TableHead>Examination</TableHead><TableHead>Department</TableHead><TableHead>Classes</TableHead><TableHead>Exam date</TableHead><TableHead>Published</TableHead><TableHead>Status</TableHead></TableRow></TableHeader>
             <TableBody>{filteredExams.map((e) => (
               <TableRow key={e.id}><TableCell className="font-medium"><Link to="/app/results/$examId" params={{ examId: e.id }} className="hover:text-primary">{e.name}</Link></TableCell>
-                <TableCell>{deptLabel(e.department)}</TableCell><TableCell>{e.academic_years?.name}</TableCell><TableCell>{fmtDate(e.exam_date)}</TableCell><TableCell>{fmtDate(e.published_at)}</TableCell><TableCell><StatusBadge status={e.status} /></TableCell></TableRow>))}</TableBody></Table></TableWrap>)
+                <TableCell>{deptLabel(e.department)}</TableCell><TableCell>{e.class_year_ids?.length ?? 1} classes</TableCell><TableCell>{fmtDate(e.exam_date)}</TableCell><TableCell>{fmtDate(e.published_at)}</TableCell><TableCell><StatusBadge status={e.status} /></TableCell></TableRow>))}</TableBody></Table></TableWrap>)
       ) : (
         <>
-          <p className="mb-2 text-sm text-muted-foreground">{deptLabel(latest.department)} · {latest.academic_years?.name} · published {fmtDate(latest.published_at)} · <Link to="/app/results/$examId" params={{ examId: latest.id }} className="text-primary">open exam</Link></p>
+          <p className="mb-2 text-sm text-muted-foreground">{deptLabel(latest.department)} · {latest.class_year_ids?.length ?? 1} classes · published {fmtDate(latest.published_at)} · <Link to="/app/results/$examId" params={{ examId: latest.id }} className="text-primary">open exam</Link></p>
           <TableWrap><Table><TableHeader><TableRow><TableHead>Position</TableHead><TableHead>Reg. number</TableHead><TableHead>Student</TableHead><TableHead>Department</TableHead><TableHead>Total</TableHead><TableHead>Average</TableHead><TableHead>Status</TableHead></TableRow></TableHeader>
             <TableBody>{rows.map((r: any) => (
               <TableRow key={r.id}><TableCell className="font-semibold">{r.position}</TableCell><TableCell className="font-mono text-sm"><Link to="/app/students/$id" params={{ id: r.student_id }}>{r.students?.reg_no}</Link></TableCell>
@@ -83,12 +83,10 @@ function Results() {
 function PublishDialog({ open, onOpenChange, exams }: { open: boolean; onOpenChange: (o: boolean) => void; exams: any[] }) {
   const { data: me } = useMe();
   const qc = useQueryClient();
-  const { data: years } = useYears();
-  const [year, setYear] = useState("");
   const [dept, setDept] = useState("");
   const [examId, setExamId] = useState("");
   const [busy, setBusy] = useState(false);
-  const options = exams.filter((e) => (!year || e.academic_year_id === year) && (!dept || e.department === dept));
+  const options = exams.filter((e) => (!dept || e.department === dept));
   const { data: comp, isFetching } = useQuery({
     enabled: !!examId,
     queryKey: ["completeness", examId],
@@ -107,9 +105,8 @@ function PublishDialog({ open, onOpenChange, exams }: { open: boolean; onOpenCha
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent><DialogHeader><DialogTitle>Publish result</DialogTitle></DialogHeader>
         <div className="space-y-3">
-          <div><Label>1. Academic year</Label><Select value={year} onValueChange={(v) => { setYear(v); setExamId(""); }}><SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger><SelectContent>{(years ?? []).map((y) => <SelectItem key={y.id} value={y.id}>{y.name}</SelectItem>)}</SelectContent></Select></div>
-          <div><Label>2. Department</Label><Select value={dept} onValueChange={(v) => { setDept(v); setExamId(""); }}><SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger><SelectContent>{departmentOptions(me).map((d) => <SelectItem key={d.value} value={d.value}>{d.label}</SelectItem>)}</SelectContent></Select></div>
-          <div><Label>3. Examination</Label><Select value={examId} onValueChange={setExamId}><SelectTrigger><SelectValue placeholder={options.length ? "Select" : "No open exams match"} /></SelectTrigger><SelectContent>{options.map((e) => <SelectItem key={e.id} value={e.id}>{e.name}</SelectItem>)}</SelectContent></Select></div>
+          <div><Label>Department</Label><Select value={dept} onValueChange={(v) => { setDept(v); setExamId(""); }}><SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger><SelectContent>{departmentOptions(me).map((d) => <SelectItem key={d.value} value={d.value}>{d.label}</SelectItem>)}</SelectContent></Select></div>
+          <div><Label>Examination</Label><Select value={examId} onValueChange={setExamId}><SelectTrigger><SelectValue placeholder={options.length ? "Select" : "No open exams match"} /></SelectTrigger><SelectContent>{options.map((e) => <SelectItem key={e.id} value={e.id}>{e.name}</SelectItem>)}</SelectContent></Select></div>
           {examId && (isFetching ? <Loading label="Checking submissions…" /> : comp && (
             <div className={`rounded border p-3 text-sm ${comp.missing === 0 && comp.required > 0 ? "border-success/40 bg-success/10" : "border-warning/50 bg-warning/10"}`}>
               <p><strong>{comp.submitted}</strong> of <strong>{comp.required}</strong> required subject marks submitted.</p>

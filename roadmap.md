@@ -13,3 +13,5 @@
 - [ ] Department-wide exams, single unpublished exam, and unpublished exam deletion.
 - [ ] Class-by-class teacher submission review and complete-mark publication gates.
 - [ ] Verify updated exam flow with signed-in accounts and tests.
+- [ ] Year deletion must delete all that year's contents, including students and exams, after explicit confirmation.
+- [ ] Teacher exam opens class-and-subject sheets; incomplete drafts and automatic saving persist, while submission requires the whole selected sheet.

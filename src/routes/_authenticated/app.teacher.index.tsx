@@ -18,21 +18,23 @@ export const Route = createFileRoute("/_authenticated/app/teacher/")({
 
 function TeacherHome() {
   const { data: me } = useMe();
-  const t = me!.teacher!;
+  const t = me?.teacher;
   const { data, isLoading } = useQuery({
-    queryKey: ["teacher-dash", t.id],
+    enabled: !!t,
+    queryKey: ["teacher-dash", t?.id],
     queryFn: async () => {
+      if (!t) return { subjects: 0, students: 0, perClass: [], pending: [] };
       const { data: asg } = await supabase.from("teacher_assignments").select("subject_id, academic_year_id, subjects(name, department), academic_years(name)").eq("teacher_id", t.id);
       const { data: students } = await supabase.from("students").select("id, department, academic_year_id").eq("status", "active");
-      const { data: exams } = await supabase.from("exams").select("id, name, department, academic_year_id, status, academic_years(name)").in("department", t.departments.length ? t.departments : ["islamiyya"]).eq("status", "open").order("created_at", { ascending: false });
+      const { data: exams } = await supabase.from("exams").select("id, name, department, academic_year_id, class_year_ids, status, academic_years(name)").in("department", t.departments.length ? t.departments : ["islamiyya"]).eq("status", "open").order("created_at", { ascending: false });
       const { data: items } = await supabase.from("result_items").select("exam_id, student_id, subject_id, status").eq("teacher_id", t.id);
       const a = (asg ?? []) as any[];
       const st = (students ?? []).filter((s) => a.some((x) => x.academic_year_id === s.academic_year_id && x.subjects?.department === s.department));
       const perClass = teacherClasses(a, st);
       const pending = (exams ?? []).map((e: any) => {
-        const subs = a.filter((x) => x.academic_year_id === e.academic_year_id && x.subjects?.department === e.department);
-        const studs = st.filter((s) => s.academic_year_id === e.academic_year_id && s.department === e.department);
-        const required = subs.length * studs.length;
+        const subs = a.filter((x) => e.class_year_ids.includes(x.academic_year_id) && x.subjects?.department === e.department);
+        const studs = st.filter((s) => e.class_year_ids.includes(s.academic_year_id) && s.department === e.department);
+        const required = studs.reduce((count, student) => count + subs.filter((assignment) => assignment.academic_year_id === student.academic_year_id).length, 0);
         const done = (items ?? []).filter((i) => i.exam_id === e.id && (i.status === "submitted" || i.status === "approved")).length;
         const returned = (items ?? []).filter((i) => i.exam_id === e.id && i.status === "returned").length;
         return { ...e, required, done, returned };
@@ -40,6 +42,7 @@ function TeacherHome() {
       return { subjects: a.length, students: st.length, perClass, pending };
     },
   });
+  if (!t) return <Loading />;
   const stats = data ? [
     { k: "Departments", v: t.departments.length, icon: Layers },
     { k: "Assigned subjects", v: data.subjects, icon: BookOpen },
@@ -82,7 +85,7 @@ function TeacherHome() {
                       <StatusBadge status={e.returned ? "returned" : e.done === 0 ? "not_started" : e.done < e.required ? "draft" : "submitted"} />
                     </div>
                     <p className="mt-3 font-serif text-lg font-semibold">{e.name}</p>
-                    <p className="text-sm text-muted-foreground">{deptLabel(e.department)} · {e.academic_years?.name}</p>
+                    <p className="text-sm text-muted-foreground">{deptLabel(e.department)} · {e.class_year_ids.length} classes</p>
                     <div className="mt-4 h-2 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary" style={{ width: `${pct}%` }} /></div>
                     <p className="mt-2 text-xs text-muted-foreground">{e.done} of {e.required} marks submitted</p>
                   </Link>);

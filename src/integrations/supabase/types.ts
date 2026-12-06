@@ -1389,6 +1389,7 @@ export type Database = {
         Returns: string
       }
       dashboard_stats: { Args: Record<PropertyKey, never>; Returns: Json }
+      delete_academic_year_contents: { Args: { _year: string }; Returns: Json }
       delete_student_record: { Args: { _student: string }; Returns: Json }
       delete_unpublished_exam: { Args: { _exam: string }; Returns: undefined }
       ensure_fee_periods: { Args: { _student: string }; Returns: undefined }
@@ -1465,6 +1466,16 @@ export type Database = {
       remove_academic_year: { Args: { _year: string }; Returns: undefined }
       save_teacher_exam_marks: {
         Args: { _exam: string; _marks: Json; _submit: boolean }
+        Returns: number
+      }
+      save_teacher_exam_sheet: {
+        Args: {
+          _exam: string
+          _marks: Json
+          _subject: string
+          _submit: boolean
+          _year: string
+        }
         Returns: number
       }
       set_my_photo: { Args: { _path: string }; Returns: undefined }

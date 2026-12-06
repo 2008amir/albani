@@ -9,6 +9,7 @@ import {
   setHeadmasterStatusSchema,
   setStudentStatusSchema,
   deleteStudentSchema,
+  deleteAcademicYearSchema,
   setTeacherActiveSchema,
 } from "@/lib/portal-actions";
 
@@ -39,6 +40,10 @@ export function setStudentStatus(args: { data: unknown }) {
 
 export function deleteStudent(args: { data: unknown }) {
   return callPortalAction<{ reg_no: string }>("deleteStudent", deleteStudentSchema.parse(args.data));
+}
+
+export function deleteAcademicYear(args: { data: unknown }) {
+  return callPortalAction<{ students_deleted: number; exams_deleted: number; cleanup_failed: number }>("deleteAcademicYear", deleteAcademicYearSchema.parse(args.data));
 }
 
 export function setTeacherActive(args: { data: unknown }) {
