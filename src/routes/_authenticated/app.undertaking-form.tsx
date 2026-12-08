@@ -29,7 +29,7 @@ function UndertakingForm() {
   const canEdit = canDo(me, "students", "edit");
   return (
     <div>
-      <PageHeader title="Undertaking Form" subtitle="The text that follows “I, …………,” on every student's profile form" />
+      <PageHeader title="Undertaking Form" subtitle="The text that follows “Ni, …………,” on every student's profile form" />
       <Tabs defaultValue="parent-undertaking">
         <TabsList className="mb-4">{TABS.map((t) => <TabsTrigger key={t.value} value={t.value}>{t.label}</TabsTrigger>)}</TabsList>
         {TABS.map((t) => <TabsContent key={t.value} value={t.value}><Editor slug={t.value} prefix={t.prefix} canEdit={canEdit} /></TabsContent>)}

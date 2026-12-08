@@ -27,13 +27,14 @@ export const studentFormSchema = z.object({
 export type StudentFormInput = z.input<typeof studentFormSchema>;
 export type StudentForm = z.output<typeof studentFormSchema> & { updated_at?: string };
 
+// Undertakings are written in Hausa, the language parents and students read them in.
 export const parentUndertaking = (parent: string, student: string) =>
-  `I, ${parent || "…………"}, the parent/guardian of ${student || "…………"}, have read and understood the rules and regulations of Albani Katsina. I undertake to ensure that my child/ward obeys them, attends regularly, pays school fees on time, and I accept the school's decisions on discipline.`;
+  `${parentPrefix(parent, student)} na karanta kuma na fahimci dokoki da ƙa'idojin Albani Katsina. Na yi alƙawarin tabbatar da cewa ɗana/ɗiyata zai kiyaye su, ya riƙa zuwa makaranta a kai a kai, ya biya kuɗin makaranta a kan lokaci, kuma na amince da matakan ladabtarwa da makaranta za ta ɗauka.`;
 export const studentUndertaking = (student: string) =>
-  `I, ${student || "…………"}, promise to obey all the rules and regulations of Albani Katsina, to respect my teachers and fellow students, to be punctual and diligent in my studies, and to accept any disciplinary action if I break the rules.`;
+  `${studentPrefix(student)} na yi alƙawarin kiyaye dukkan dokoki da ƙa'idojin Albani Katsina, in girmama malamaina da abokan karatuna, in riƙa zuwa a kan lokaci, in yi ƙwazo a karatuna, kuma na amince da duk wata ladabtarwa idan na karya dokoki.`;
 
-export const parentPrefix = (parent: string, student: string) => `I, ${parent || "…………"}, the parent/guardian of ${student || "…………"},`;
-export const studentPrefix = (student: string) => `I, ${student || "…………"},`;
+export function parentPrefix(parent: string, student: string) { return `Ni, ${parent || "…………"}, mahaifi/mai kula da ${student || "…………"},`; }
+export function studentPrefix(student: string) { return `Ni, ${student || "…………"},`; }
 /** Joins the fixed "I, …," opening with the admin-edited undertaking body (rich HTML). */
 export function undertakingHtml(prefix: string, body: string) {
   const b = body.trim();

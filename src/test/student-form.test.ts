@@ -26,6 +26,6 @@ describe("student profile form", () => {
 import { undertakingHtml, parentPrefix } from "@/lib/student-form";
 describe("undertakingHtml", () => {
   it("puts the fixed opening before the edited text", () => {
-    expect(undertakingHtml(parentPrefix("Musa", "Ahmed Bello"), "<p>will obey.</p>")).toBe("<p>I, Musa, the parent/guardian of Ahmed Bello, will obey.</p>");
+    expect(undertakingHtml(parentPrefix("Musa", "Ahmed Bello"), "<p>will obey.</p>")).toBe("<p>Ni, Musa, mahaifi/mai kula da Ahmed Bello, will obey.</p>");
   });
 });

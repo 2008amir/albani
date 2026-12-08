@@ -32,6 +32,7 @@ import { Route as AuthenticatedAppDashboardRouteImport } from './routes/_authent
 import { Route as AuthenticatedAppFeesRouteImport } from './routes/_authenticated/app.fees'
 import { Route as AuthenticatedAppGalleryRouteImport } from './routes/_authenticated/app.gallery'
 import { Route as AuthenticatedAppGraduatedRouteImport } from './routes/_authenticated/app.graduated'
+import { Route as AuthenticatedAppIdCardsRouteImport } from './routes/_authenticated/app.id-cards'
 import { Route as AuthenticatedAppPhotosRouteImport } from './routes/_authenticated/app.photos'
 import { Route as AuthenticatedAppProgrammesRouteImport } from './routes/_authenticated/app.programmes'
 import { Route as AuthenticatedAppRegistrationFeesRouteImport } from './routes/_authenticated/app.registration-fees'
@@ -186,6 +187,11 @@ const AuthenticatedAppGraduatedRoute =
     path: '/graduated',
     getParentRoute: () => AuthenticatedAppRoute,
   } as any)
+const AuthenticatedAppIdCardsRoute = AuthenticatedAppIdCardsRouteImport.update({
+  id: '/id-cards',
+  path: '/id-cards',
+  getParentRoute: () => AuthenticatedAppRoute,
+} as any)
 const AuthenticatedAppPhotosRoute = AuthenticatedAppPhotosRouteImport.update({
   id: '/photos',
   path: '/photos',
@@ -406,6 +412,7 @@ export interface FileRoutesByFullPath {
   '/app/fees': typeof AuthenticatedAppFeesRoute
   '/app/gallery': typeof AuthenticatedAppGalleryRoute
   '/app/graduated': typeof AuthenticatedAppGraduatedRoute
+  '/app/id-cards': typeof AuthenticatedAppIdCardsRoute
   '/app/photos': typeof AuthenticatedAppPhotosRoute
   '/app/programmes': typeof AuthenticatedAppProgrammesRoute
   '/app/registration-fees': typeof AuthenticatedAppRegistrationFeesRoute
@@ -463,6 +470,7 @@ export interface FileRoutesByTo {
   '/app/fees': typeof AuthenticatedAppFeesRoute
   '/app/gallery': typeof AuthenticatedAppGalleryRoute
   '/app/graduated': typeof AuthenticatedAppGraduatedRoute
+  '/app/id-cards': typeof AuthenticatedAppIdCardsRoute
   '/app/photos': typeof AuthenticatedAppPhotosRoute
   '/app/programmes': typeof AuthenticatedAppProgrammesRoute
   '/app/registration-fees': typeof AuthenticatedAppRegistrationFeesRoute
@@ -523,6 +531,7 @@ export interface FileRoutesById {
   '/_authenticated/app/fees': typeof AuthenticatedAppFeesRoute
   '/_authenticated/app/gallery': typeof AuthenticatedAppGalleryRoute
   '/_authenticated/app/graduated': typeof AuthenticatedAppGraduatedRoute
+  '/_authenticated/app/id-cards': typeof AuthenticatedAppIdCardsRoute
   '/_authenticated/app/photos': typeof AuthenticatedAppPhotosRoute
   '/_authenticated/app/programmes': typeof AuthenticatedAppProgrammesRoute
   '/_authenticated/app/registration-fees': typeof AuthenticatedAppRegistrationFeesRoute
@@ -583,6 +592,7 @@ export interface FileRouteTypes {
     | '/app/fees'
     | '/app/gallery'
     | '/app/graduated'
+    | '/app/id-cards'
     | '/app/photos'
     | '/app/programmes'
     | '/app/registration-fees'
@@ -640,6 +650,7 @@ export interface FileRouteTypes {
     | '/app/fees'
     | '/app/gallery'
     | '/app/graduated'
+    | '/app/id-cards'
     | '/app/photos'
     | '/app/programmes'
     | '/app/registration-fees'
@@ -699,6 +710,7 @@ export interface FileRouteTypes {
     | '/_authenticated/app/fees'
     | '/_authenticated/app/gallery'
     | '/_authenticated/app/graduated'
+    | '/_authenticated/app/id-cards'
     | '/_authenticated/app/photos'
     | '/_authenticated/app/programmes'
     | '/_authenticated/app/registration-fees'
@@ -917,6 +929,13 @@ declare module '@tanstack/react-router' {
       path: '/graduated'
       fullPath: '/app/graduated'
       preLoaderRoute: typeof AuthenticatedAppGraduatedRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/_authenticated/app/id-cards': {
+      id: '/_authenticated/app/id-cards'
+      path: '/id-cards'
+      fullPath: '/app/id-cards'
+      preLoaderRoute: typeof AuthenticatedAppIdCardsRouteImport
       parentRoute: typeof AuthenticatedAppRoute
     }
     '/_authenticated/app/photos': {
@@ -1167,6 +1186,7 @@ interface AuthenticatedAppRouteChildren {
   AuthenticatedAppFeesRoute: typeof AuthenticatedAppFeesRoute
   AuthenticatedAppGalleryRoute: typeof AuthenticatedAppGalleryRoute
   AuthenticatedAppGraduatedRoute: typeof AuthenticatedAppGraduatedRoute
+  AuthenticatedAppIdCardsRoute: typeof AuthenticatedAppIdCardsRoute
   AuthenticatedAppPhotosRoute: typeof AuthenticatedAppPhotosRoute
   AuthenticatedAppProgrammesRoute: typeof AuthenticatedAppProgrammesRoute
   AuthenticatedAppRegistrationFeesRoute: typeof AuthenticatedAppRegistrationFeesRoute
@@ -1208,6 +1228,7 @@ const AuthenticatedAppRouteChildren: AuthenticatedAppRouteChildren = {
   AuthenticatedAppFeesRoute: AuthenticatedAppFeesRoute,
   AuthenticatedAppGalleryRoute: AuthenticatedAppGalleryRoute,
   AuthenticatedAppGraduatedRoute: AuthenticatedAppGraduatedRoute,
+  AuthenticatedAppIdCardsRoute: AuthenticatedAppIdCardsRoute,
   AuthenticatedAppPhotosRoute: AuthenticatedAppPhotosRoute,
   AuthenticatedAppProgrammesRoute: AuthenticatedAppProgrammesRoute,
   AuthenticatedAppRegistrationFeesRoute: AuthenticatedAppRegistrationFeesRoute,

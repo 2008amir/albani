@@ -146,12 +146,12 @@ function Profile() {
         <h2 className="font-semibold">Parent undertaking</h2>
         {field("parent_undertaking_name", "Parent/guardian full name")}
         <RichContent html={undertakingHtml(parentPrefix(f.parent_undertaking_name, studentFull), data?.parentBody ?? "")} id="parent-undertaking" />
-        <label className="flex items-center gap-2 text-sm font-medium"><Checkbox checked={!!f.parent_accepted} onCheckedChange={(v) => setF({ ...f, parent_accepted: v === true })} />I accept this undertaking *</label>
+        <label className="flex items-center gap-2 text-sm font-medium"><Checkbox checked={!!f.parent_accepted} onCheckedChange={(v) => setF({ ...f, parent_accepted: v === true })} />Na amince da wannan alƙawari *</label>
         <hr className="border-border" />
         <h2 className="font-semibold">Student undertaking</h2>
         {field("student_undertaking_name", "Student full name")}
         <RichContent html={undertakingHtml(studentPrefix(f.student_undertaking_name), data?.studentBody ?? "")} id="student-undertaking" />
-        <label className="flex items-center gap-2 text-sm font-medium"><Checkbox checked={!!f.student_accepted} onCheckedChange={(v) => setF({ ...f, student_accepted: v === true })} />I accept this undertaking *</label>
+        <label className="flex items-center gap-2 text-sm font-medium"><Checkbox checked={!!f.student_accepted} onCheckedChange={(v) => setF({ ...f, student_accepted: v === true })} />Na amince da wannan alƙawari *</label>
       </section>
       <Button type="submit" size="lg" className="w-full sm:w-auto" disabled={busy}>{busy && <Loader2 className="h-4 w-4 animate-spin" />}Update</Button>
     </form>
