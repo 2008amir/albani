@@ -1009,6 +1009,42 @@ export type Database = {
         }
         Relationships: []
       }
+      staff_cards: {
+        Row: {
+          created_at: string
+          phone: string | null
+          photo_path: string | null
+          staff_no: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          phone?: string | null
+          photo_path?: string | null
+          staff_no?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          phone?: string | null
+          photo_path?: string | null
+          staff_no?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "staff_cards_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       student_enrollments: {
         Row: {
           academic_year_id: string
@@ -1508,6 +1544,25 @@ export type Database = {
         Returns: number
       }
       set_my_photo: { Args: { _path: string }; Returns: undefined }
+      set_my_staff_profile: {
+        Args: { _phone: string; _photo_path?: string }
+        Returns: undefined
+      }
+      staff_id_cards: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          departments: Database["public"]["Enums"]["department"][]
+          enrolled_at: string
+          full_name: string
+          phone: string
+          photo_path: string
+          staff_no: string
+          status: string
+          title: string
+          user_id: string
+        }[]
+      }
+      staff_qr_details: { Args: { _staff_no: string }; Returns: Json }
       student_qr_details: { Args: { _reg_no: string }; Returns: Json }
       teacher_can_read_exam_item: {
         Args: { _exam: string; _student: string; _subject: string }

@@ -162,6 +162,13 @@
       "when": 1796536877176,
       "tag": "0022_fix_year_cleanup_record_alias",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1796800721636,
+      "tag": "0023_staff_id_cards",
+      "breakpoints": true
     }
   ]
 }

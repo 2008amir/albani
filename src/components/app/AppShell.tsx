@@ -24,6 +24,7 @@ const STAFF_NAV: NavItem[] = [
   { to: "/app/teachers", label: "Teachers", icon: Users, module: "teachers" },
   { to: "/app/students", label: "Students", icon: UserRound, module: "students" },
   { to: "/app/id-cards", label: "Student ID Cards", icon: IdCard, module: "students" },
+  { to: "/app/staff-id-cards", label: "Staff ID Cards", icon: IdCard, module: "teachers" },
   { to: "/app/graduated", label: "Graduated Students", icon: GraduationCap, module: "students" },
   { to: "/app/results", label: "Results", icon: ClipboardList, module: "results" },
   { to: "/app/fees", label: "School Fee", icon: Wallet, module: "fees" },
@@ -39,15 +40,18 @@ const STAFF_NAV: NavItem[] = [
   { to: "/app/reports", label: "Reports", icon: FileText, module: "dashboard" },
 ];
 
+const MY_ID_CARD: NavItem = { to: "/app/my-id-card", label: "ID Card", icon: IdCard };
+
 function navFor(me: Me): NavItem[] {
-  if (me.primaryRole === "admin") return [...STAFF_NAV, { to: "/app/updated-students", label: "Updated Students", icon: Contact }, { to: "/app/settings", label: "Settings", icon: Settings }];
-  if (me.primaryRole === "headmaster") return STAFF_NAV.filter((n) => !["/app/school-rules", "/app/undertaking-form"].includes(n.to) && (!n.module || canDo(me, n.module, "view")));
+  if (me.primaryRole === "admin") return [...STAFF_NAV, MY_ID_CARD, { to: "/app/updated-students", label: "Updated Students", icon: Contact }, { to: "/app/settings", label: "Settings", icon: Settings }];
+  if (me.primaryRole === "headmaster") return [...STAFF_NAV.filter((n) => !["/app/school-rules", "/app/undertaking-form"].includes(n.to) && (!n.module || canDo(me, n.module, "view"))), MY_ID_CARD];
   if (me.primaryRole === "teacher") {
     const depts = me.teacher?.departments ?? [];
     return [
       { to: "/app/teacher", label: "Dashboard", icon: LayoutDashboard },
       ...depts.map((d) => ({ to: `/app/teacher/results/${d}`, label: `${deptLabel(d)} Results`, icon: ClipboardList })),
       { to: "/app/teacher/history", label: "Result History", icon: History },
+      MY_ID_CARD,
       { to: "/app/photos", label: "Photo Gallery", icon: Image },
     ];
   }
@@ -68,10 +72,10 @@ const ROLE_LABEL = { admin: "Administrator", headmaster: "Headmaster", teacher: 
 function SideNav({ me, onNavigate }: { me: Me; onNavigate?: () => void }) {
   const items = navFor(me);
   const groups = me.primaryRole === "admin" || me.primaryRole === "headmaster" ? [
-    { label: "School", items: items.filter((n) => ["/app/dashboard", "/app/teachers", "/app/students", "/app/id-cards", "/app/updated-students", "/app/graduated", "/app/school-rules", "/app/undertaking-form", "/app/results", "/app/academic-years"].includes(n.to)) },
+    { label: "School", items: items.filter((n) => ["/app/dashboard", "/app/teachers", "/app/students", "/app/id-cards", "/app/staff-id-cards", "/app/updated-students", "/app/graduated", "/app/school-rules", "/app/undertaking-form", "/app/results", "/app/academic-years"].includes(n.to)) },
     { label: "Finance", items: items.filter((n) => ["/app/fees", "/app/registration-fees", "/app/reports"].includes(n.to)) },
     { label: "Website", items: items.filter((n) => ["/app/contacts", "/app/suggestions", "/app/staff", "/app/gallery", "/app/programmes", "/app/news"].includes(n.to)) },
-    { label: "Administration", items: items.filter((n) => n.to === "/app/settings") },
+    { label: "Administration", items: items.filter((n) => ["/app/my-id-card", "/app/settings"].includes(n.to)) },
   ] : [{ label: "My portal", items }];
   return (
     <div className="flex h-full flex-col bg-sidebar text-sidebar-foreground">

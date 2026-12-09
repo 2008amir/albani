@@ -33,6 +33,7 @@ import { Route as AuthenticatedAppFeesRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedAppGalleryRouteImport } from './routes/_authenticated/app.gallery'
 import { Route as AuthenticatedAppGraduatedRouteImport } from './routes/_authenticated/app.graduated'
 import { Route as AuthenticatedAppIdCardsRouteImport } from './routes/_authenticated/app.id-cards'
+import { Route as AuthenticatedAppMyIdCardRouteImport } from './routes/_authenticated/app.my-id-card'
 import { Route as AuthenticatedAppPhotosRouteImport } from './routes/_authenticated/app.photos'
 import { Route as AuthenticatedAppProgrammesRouteImport } from './routes/_authenticated/app.programmes'
 import { Route as AuthenticatedAppRegistrationFeesRouteImport } from './routes/_authenticated/app.registration-fees'
@@ -40,11 +41,13 @@ import { Route as AuthenticatedAppReportsRouteImport } from './routes/_authentic
 import { Route as AuthenticatedAppSchoolRulesRouteImport } from './routes/_authenticated/app.school-rules'
 import { Route as AuthenticatedAppSettingsRouteImport } from './routes/_authenticated/app.settings'
 import { Route as AuthenticatedAppStaffRouteImport } from './routes/_authenticated/app.staff'
+import { Route as AuthenticatedAppStaffIdCardsRouteImport } from './routes/_authenticated/app.staff-id-cards'
 import { Route as AuthenticatedAppSuggestionsRouteImport } from './routes/_authenticated/app.suggestions'
 import { Route as AuthenticatedAppUndertakingFormRouteImport } from './routes/_authenticated/app.undertaking-form'
 import { Route as AuthenticatedAppUpdatedStudentsRouteImport } from './routes/_authenticated/app.updated-students'
 import { Route as ApiPublicPortalActionsRouteImport } from './routes/api/public/portal-actions'
 import { Route as ApiPublicPushDispatchRouteImport } from './routes/api/public/push-dispatch'
+import { Route as QrStaffStaffNoRouteImport } from './routes/qr.staff.$staffNo'
 import { Route as AuthenticatedAppNewsIndexRouteImport } from './routes/_authenticated/app.news.index'
 import { Route as AuthenticatedAppNewsIdRouteImport } from './routes/_authenticated/app.news.$id'
 import { Route as AuthenticatedAppPaymentsIdRouteImport } from './routes/_authenticated/app.payments.$id'
@@ -192,6 +195,12 @@ const AuthenticatedAppIdCardsRoute = AuthenticatedAppIdCardsRouteImport.update({
   path: '/id-cards',
   getParentRoute: () => AuthenticatedAppRoute,
 } as any)
+const AuthenticatedAppMyIdCardRoute =
+  AuthenticatedAppMyIdCardRouteImport.update({
+    id: '/my-id-card',
+    path: '/my-id-card',
+    getParentRoute: () => AuthenticatedAppRoute,
+  } as any)
 const AuthenticatedAppPhotosRoute = AuthenticatedAppPhotosRouteImport.update({
   id: '/photos',
   path: '/photos',
@@ -231,6 +240,12 @@ const AuthenticatedAppStaffRoute = AuthenticatedAppStaffRouteImport.update({
   path: '/staff',
   getParentRoute: () => AuthenticatedAppRoute,
 } as any)
+const AuthenticatedAppStaffIdCardsRoute =
+  AuthenticatedAppStaffIdCardsRouteImport.update({
+    id: '/staff-id-cards',
+    path: '/staff-id-cards',
+    getParentRoute: () => AuthenticatedAppRoute,
+  } as any)
 const AuthenticatedAppSuggestionsRoute =
   AuthenticatedAppSuggestionsRouteImport.update({
     id: '/suggestions',
@@ -257,6 +272,11 @@ const ApiPublicPortalActionsRoute = ApiPublicPortalActionsRouteImport.update({
 const ApiPublicPushDispatchRoute = ApiPublicPushDispatchRouteImport.update({
   id: '/api/public/push-dispatch',
   path: '/api/public/push-dispatch',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const QrStaffStaffNoRoute = QrStaffStaffNoRouteImport.update({
+  id: '/qr/staff/$staffNo',
+  path: '/qr/staff/$staffNo',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAppNewsIndexRoute =
@@ -413,6 +433,7 @@ export interface FileRoutesByFullPath {
   '/app/gallery': typeof AuthenticatedAppGalleryRoute
   '/app/graduated': typeof AuthenticatedAppGraduatedRoute
   '/app/id-cards': typeof AuthenticatedAppIdCardsRoute
+  '/app/my-id-card': typeof AuthenticatedAppMyIdCardRoute
   '/app/photos': typeof AuthenticatedAppPhotosRoute
   '/app/programmes': typeof AuthenticatedAppProgrammesRoute
   '/app/registration-fees': typeof AuthenticatedAppRegistrationFeesRoute
@@ -420,11 +441,13 @@ export interface FileRoutesByFullPath {
   '/app/school-rules': typeof AuthenticatedAppSchoolRulesRoute
   '/app/settings': typeof AuthenticatedAppSettingsRoute
   '/app/staff': typeof AuthenticatedAppStaffRoute
+  '/app/staff-id-cards': typeof AuthenticatedAppStaffIdCardsRoute
   '/app/suggestions': typeof AuthenticatedAppSuggestionsRoute
   '/app/undertaking-form': typeof AuthenticatedAppUndertakingFormRoute
   '/app/updated-students': typeof AuthenticatedAppUpdatedStudentsRoute
   '/api/public/portal-actions': typeof ApiPublicPortalActionsRoute
   '/api/public/push-dispatch': typeof ApiPublicPushDispatchRoute
+  '/qr/staff/$staffNo': typeof QrStaffStaffNoRoute
   '/app/': typeof AuthenticatedAppIndexRoute
   '/app/news/$id': typeof AuthenticatedAppNewsIdRoute
   '/app/payments/$id': typeof AuthenticatedAppPaymentsIdRoute
@@ -471,6 +494,7 @@ export interface FileRoutesByTo {
   '/app/gallery': typeof AuthenticatedAppGalleryRoute
   '/app/graduated': typeof AuthenticatedAppGraduatedRoute
   '/app/id-cards': typeof AuthenticatedAppIdCardsRoute
+  '/app/my-id-card': typeof AuthenticatedAppMyIdCardRoute
   '/app/photos': typeof AuthenticatedAppPhotosRoute
   '/app/programmes': typeof AuthenticatedAppProgrammesRoute
   '/app/registration-fees': typeof AuthenticatedAppRegistrationFeesRoute
@@ -478,11 +502,13 @@ export interface FileRoutesByTo {
   '/app/school-rules': typeof AuthenticatedAppSchoolRulesRoute
   '/app/settings': typeof AuthenticatedAppSettingsRoute
   '/app/staff': typeof AuthenticatedAppStaffRoute
+  '/app/staff-id-cards': typeof AuthenticatedAppStaffIdCardsRoute
   '/app/suggestions': typeof AuthenticatedAppSuggestionsRoute
   '/app/undertaking-form': typeof AuthenticatedAppUndertakingFormRoute
   '/app/updated-students': typeof AuthenticatedAppUpdatedStudentsRoute
   '/api/public/portal-actions': typeof ApiPublicPortalActionsRoute
   '/api/public/push-dispatch': typeof ApiPublicPushDispatchRoute
+  '/qr/staff/$staffNo': typeof QrStaffStaffNoRoute
   '/app': typeof AuthenticatedAppIndexRoute
   '/app/news/$id': typeof AuthenticatedAppNewsIdRoute
   '/app/payments/$id': typeof AuthenticatedAppPaymentsIdRoute
@@ -532,6 +558,7 @@ export interface FileRoutesById {
   '/_authenticated/app/gallery': typeof AuthenticatedAppGalleryRoute
   '/_authenticated/app/graduated': typeof AuthenticatedAppGraduatedRoute
   '/_authenticated/app/id-cards': typeof AuthenticatedAppIdCardsRoute
+  '/_authenticated/app/my-id-card': typeof AuthenticatedAppMyIdCardRoute
   '/_authenticated/app/photos': typeof AuthenticatedAppPhotosRoute
   '/_authenticated/app/programmes': typeof AuthenticatedAppProgrammesRoute
   '/_authenticated/app/registration-fees': typeof AuthenticatedAppRegistrationFeesRoute
@@ -539,11 +566,13 @@ export interface FileRoutesById {
   '/_authenticated/app/school-rules': typeof AuthenticatedAppSchoolRulesRoute
   '/_authenticated/app/settings': typeof AuthenticatedAppSettingsRoute
   '/_authenticated/app/staff': typeof AuthenticatedAppStaffRoute
+  '/_authenticated/app/staff-id-cards': typeof AuthenticatedAppStaffIdCardsRoute
   '/_authenticated/app/suggestions': typeof AuthenticatedAppSuggestionsRoute
   '/_authenticated/app/undertaking-form': typeof AuthenticatedAppUndertakingFormRoute
   '/_authenticated/app/updated-students': typeof AuthenticatedAppUpdatedStudentsRoute
   '/api/public/portal-actions': typeof ApiPublicPortalActionsRoute
   '/api/public/push-dispatch': typeof ApiPublicPushDispatchRoute
+  '/qr/staff/$staffNo': typeof QrStaffStaffNoRoute
   '/_authenticated/app/': typeof AuthenticatedAppIndexRoute
   '/_authenticated/app/news/$id': typeof AuthenticatedAppNewsIdRoute
   '/_authenticated/app/payments/$id': typeof AuthenticatedAppPaymentsIdRoute
@@ -593,6 +622,7 @@ export interface FileRouteTypes {
     | '/app/gallery'
     | '/app/graduated'
     | '/app/id-cards'
+    | '/app/my-id-card'
     | '/app/photos'
     | '/app/programmes'
     | '/app/registration-fees'
@@ -600,11 +630,13 @@ export interface FileRouteTypes {
     | '/app/school-rules'
     | '/app/settings'
     | '/app/staff'
+    | '/app/staff-id-cards'
     | '/app/suggestions'
     | '/app/undertaking-form'
     | '/app/updated-students'
     | '/api/public/portal-actions'
     | '/api/public/push-dispatch'
+    | '/qr/staff/$staffNo'
     | '/app/'
     | '/app/news/$id'
     | '/app/payments/$id'
@@ -651,6 +683,7 @@ export interface FileRouteTypes {
     | '/app/gallery'
     | '/app/graduated'
     | '/app/id-cards'
+    | '/app/my-id-card'
     | '/app/photos'
     | '/app/programmes'
     | '/app/registration-fees'
@@ -658,11 +691,13 @@ export interface FileRouteTypes {
     | '/app/school-rules'
     | '/app/settings'
     | '/app/staff'
+    | '/app/staff-id-cards'
     | '/app/suggestions'
     | '/app/undertaking-form'
     | '/app/updated-students'
     | '/api/public/portal-actions'
     | '/api/public/push-dispatch'
+    | '/qr/staff/$staffNo'
     | '/app'
     | '/app/news/$id'
     | '/app/payments/$id'
@@ -711,6 +746,7 @@ export interface FileRouteTypes {
     | '/_authenticated/app/gallery'
     | '/_authenticated/app/graduated'
     | '/_authenticated/app/id-cards'
+    | '/_authenticated/app/my-id-card'
     | '/_authenticated/app/photos'
     | '/_authenticated/app/programmes'
     | '/_authenticated/app/registration-fees'
@@ -718,11 +754,13 @@ export interface FileRouteTypes {
     | '/_authenticated/app/school-rules'
     | '/_authenticated/app/settings'
     | '/_authenticated/app/staff'
+    | '/_authenticated/app/staff-id-cards'
     | '/_authenticated/app/suggestions'
     | '/_authenticated/app/undertaking-form'
     | '/_authenticated/app/updated-students'
     | '/api/public/portal-actions'
     | '/api/public/push-dispatch'
+    | '/qr/staff/$staffNo'
     | '/_authenticated/app/'
     | '/_authenticated/app/news/$id'
     | '/_authenticated/app/payments/$id'
@@ -765,6 +803,7 @@ export interface RootRouteChildren {
   ProgrammesIndexRoute: typeof ProgrammesIndexRoute
   ApiPublicPortalActionsRoute: typeof ApiPublicPortalActionsRoute
   ApiPublicPushDispatchRoute: typeof ApiPublicPushDispatchRoute
+  QrStaffStaffNoRoute: typeof QrStaffStaffNoRoute
   ApiPublicMediaSplatRoute: typeof ApiPublicMediaSplatRoute
 }
 
@@ -938,6 +977,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAppIdCardsRouteImport
       parentRoute: typeof AuthenticatedAppRoute
     }
+    '/_authenticated/app/my-id-card': {
+      id: '/_authenticated/app/my-id-card'
+      path: '/my-id-card'
+      fullPath: '/app/my-id-card'
+      preLoaderRoute: typeof AuthenticatedAppMyIdCardRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
     '/_authenticated/app/photos': {
       id: '/_authenticated/app/photos'
       path: '/photos'
@@ -987,6 +1033,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAppStaffRouteImport
       parentRoute: typeof AuthenticatedAppRoute
     }
+    '/_authenticated/app/staff-id-cards': {
+      id: '/_authenticated/app/staff-id-cards'
+      path: '/staff-id-cards'
+      fullPath: '/app/staff-id-cards'
+      preLoaderRoute: typeof AuthenticatedAppStaffIdCardsRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
     '/_authenticated/app/suggestions': {
       id: '/_authenticated/app/suggestions'
       path: '/suggestions'
@@ -1020,6 +1073,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/push-dispatch'
       fullPath: '/api/public/push-dispatch'
       preLoaderRoute: typeof ApiPublicPushDispatchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/qr/staff/$staffNo': {
+      id: '/qr/staff/$staffNo'
+      path: '/qr/staff/$staffNo'
+      fullPath: '/qr/staff/$staffNo'
+      preLoaderRoute: typeof QrStaffStaffNoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/app/news/': {
@@ -1187,6 +1247,7 @@ interface AuthenticatedAppRouteChildren {
   AuthenticatedAppGalleryRoute: typeof AuthenticatedAppGalleryRoute
   AuthenticatedAppGraduatedRoute: typeof AuthenticatedAppGraduatedRoute
   AuthenticatedAppIdCardsRoute: typeof AuthenticatedAppIdCardsRoute
+  AuthenticatedAppMyIdCardRoute: typeof AuthenticatedAppMyIdCardRoute
   AuthenticatedAppPhotosRoute: typeof AuthenticatedAppPhotosRoute
   AuthenticatedAppProgrammesRoute: typeof AuthenticatedAppProgrammesRoute
   AuthenticatedAppRegistrationFeesRoute: typeof AuthenticatedAppRegistrationFeesRoute
@@ -1194,6 +1255,7 @@ interface AuthenticatedAppRouteChildren {
   AuthenticatedAppSchoolRulesRoute: typeof AuthenticatedAppSchoolRulesRoute
   AuthenticatedAppSettingsRoute: typeof AuthenticatedAppSettingsRoute
   AuthenticatedAppStaffRoute: typeof AuthenticatedAppStaffRoute
+  AuthenticatedAppStaffIdCardsRoute: typeof AuthenticatedAppStaffIdCardsRoute
   AuthenticatedAppSuggestionsRoute: typeof AuthenticatedAppSuggestionsRoute
   AuthenticatedAppUndertakingFormRoute: typeof AuthenticatedAppUndertakingFormRoute
   AuthenticatedAppUpdatedStudentsRoute: typeof AuthenticatedAppUpdatedStudentsRoute
@@ -1229,6 +1291,7 @@ const AuthenticatedAppRouteChildren: AuthenticatedAppRouteChildren = {
   AuthenticatedAppGalleryRoute: AuthenticatedAppGalleryRoute,
   AuthenticatedAppGraduatedRoute: AuthenticatedAppGraduatedRoute,
   AuthenticatedAppIdCardsRoute: AuthenticatedAppIdCardsRoute,
+  AuthenticatedAppMyIdCardRoute: AuthenticatedAppMyIdCardRoute,
   AuthenticatedAppPhotosRoute: AuthenticatedAppPhotosRoute,
   AuthenticatedAppProgrammesRoute: AuthenticatedAppProgrammesRoute,
   AuthenticatedAppRegistrationFeesRoute: AuthenticatedAppRegistrationFeesRoute,
@@ -1236,6 +1299,7 @@ const AuthenticatedAppRouteChildren: AuthenticatedAppRouteChildren = {
   AuthenticatedAppSchoolRulesRoute: AuthenticatedAppSchoolRulesRoute,
   AuthenticatedAppSettingsRoute: AuthenticatedAppSettingsRoute,
   AuthenticatedAppStaffRoute: AuthenticatedAppStaffRoute,
+  AuthenticatedAppStaffIdCardsRoute: AuthenticatedAppStaffIdCardsRoute,
   AuthenticatedAppSuggestionsRoute: AuthenticatedAppSuggestionsRoute,
   AuthenticatedAppUndertakingFormRoute: AuthenticatedAppUndertakingFormRoute,
   AuthenticatedAppUpdatedStudentsRoute: AuthenticatedAppUpdatedStudentsRoute,
@@ -1298,6 +1362,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProgrammesIndexRoute: ProgrammesIndexRoute,
   ApiPublicPortalActionsRoute: ApiPublicPortalActionsRoute,
   ApiPublicPushDispatchRoute: ApiPublicPushDispatchRoute,
+  QrStaffStaffNoRoute: QrStaffStaffNoRoute,
   ApiPublicMediaSplatRoute: ApiPublicMediaSplatRoute,
 }
 export const routeTree = rootRouteImport

@@ -9,6 +9,8 @@ import { assetUrl } from "@/lib/asset-url";
 import heroImg from "@/assets/classroom-learning.png.asset.json";
 import { useMe } from "@/lib/me";
 import { teacherClasses } from "@/lib/teacher-classes";
+import { staffCardsQuery } from "@/lib/staff-card";
+import { StaffProfileForm } from "@/components/app/StaffProfileForm";
 
 export const Route = createFileRoute("/_authenticated/app/teacher/")({
   staticData: { sitemap: false },
@@ -42,6 +44,8 @@ function TeacherHome() {
       return { subjects: a.length, students: st.length, perClass, pending };
     },
   });
+  const { data: cards } = useQuery(staffCardsQuery);
+  const myCard = cards?.find((c) => c.user_id === me?.id);
   if (!t) return <Loading />;
   const stats = data ? [
     { k: "Departments", v: t.departments.length, icon: Layers },
@@ -106,6 +110,10 @@ function TeacherHome() {
           )}
         </section>
       </>}
+      {myCard && <section>
+        <StaffProfileForm card={myCard} />
+        <p className="mt-3 text-sm text-muted-foreground">Your ID number is {myCard.staff_no}. <Link to="/app/my-id-card" className="font-medium text-primary underline-offset-4 hover:underline">View and download your ID card</Link></p>
+      </section>}
     </div>
   );
 }
