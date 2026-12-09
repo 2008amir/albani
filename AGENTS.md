@@ -62,3 +62,5 @@ use the editor.
 - Sitemap is router-derived (`src/lib/sitemap.ts` + `src/routes/sitemap[.]xml.ts`): every route sets `staticData.sitemap`; `_authenticated` is "exclude-subtree"; published news/programmes are queried with the public key so Google sees only public pages.
 
 - Deleting a student goes through portal-actions `deleteStudent` → `delete_student_record` RPC; freed reg numbers go to `reg_no_pool` and `next_reg_no` reuses the smallest first, so numbers stay gap-free as the school asked.
+- The ID card design lives only in `src/components/app/StudentIdCard.tsx`; student and staff pages both export it through `exportIdCardA4` (front and back on one A4 row at ID-1 size), so every download prints identically.
+- Undertaking openings (`parentPrefix`/`studentPrefix`) are in Hausa to match the Hausa bodies the school saved in `site_pages`.

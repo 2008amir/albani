@@ -75,7 +75,8 @@ function IdCards() {
   const startAll = () => { setTotal(rows.length); setQueue(rows); };
   const next = (ok: boolean) => {
     if (!ok) { toast.error("Could not create one of the PDFs. The download was stopped."); setQueue([]); return; }
-    setQueue((q) => { if (q.length === 1) toast.success(`${total} ID cards downloaded`); return q.slice(1); });
+    if (queue.length === 1) toast.success(total === 1 ? "1 ID card downloaded" : `${total} ID cards downloaded`);
+    setQueue((q) => q.slice(1));
   };
 
   return (
