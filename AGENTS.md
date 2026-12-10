@@ -41,9 +41,9 @@ use the editor.
 - Website media lives in the private `media` bucket and is served through `/api/public/media/*` (workspace blocks public buckets); payment proofs live in private `payment-proofs` and are read via signed URLs.
 - The rich-text editor is the eco-registration `RichEditor` (Tiptap) copied into `src/components/editor/`; render saved HTML only via `RichContent` (sanitized with DOMPurify).
 - Academic years are classes; exam class_year_ids defines department-wide scope. TeacherExamSheet saves via guarded sheet RPCs, so drafts persist and incomplete sheets cannot submit.
-- Teacher dashboard classes are derived from assignments, not student rows, so empty assigned classes remain visible.
+- Teacher dashboard classes derive from assignments, so empty classes stay visible.
 - Teacher class rosters use a narrow authenticated RPC that checks active teacher assignments and returns only names, registration numbers and statuses, preserving ordinary student RLS.
-- Mark input updates merge against the latest edit state, preventing one field from overwriting the other during rapid entry.
+- Mark inputs merge against the latest edit state.
 - Portal presentation uses the shared FilterToolbar and school-portal-scoped styles; this keeps filters compact without changing public pages, editor controls or authorization.
 - Uploaded homepage photography and branding use CDN asset pointers, with the long-form school story in a separate public component; this keeps media out of source history and the homepage maintainable.
 - Resolve Lovable CDN image paths through `assetUrl` at display time, including rich content, so external hosts use the publicly reachable asset origin without changing private media/proof URLs.
@@ -52,8 +52,8 @@ use the editor.
 - School rules text is the `site_pages` row with slug `school-rules`, editable by anyone with students:edit.
 - There is one fee type, the recurring school fee, managed on `/app/fees` (`/app/registration-fees` redirects there); the first fee period starts one billing cycle after `enrolled_at`, so new students owe nothing and are hidden from the admin ledger until then.
 - Only `can(uid,'results','add')` (admin/permitted headmaster) may create exams; teachers only pick an open ("Recording started") exam and enter marks.
-- Student PDFs are captured from on-page previews via `src/lib/pdf-export.ts` (lazy-loads jspdf/html2canvas-pro, so SSR never imports them); the one ID card design (`StudentIdCard.tsx`) always exports via `exportIdCardA4`: front and back on one A4 row at ID-1 size.
-- QR student pages use an exact-registration read-only RPC rather than anonymous table access, keeping unrelated profile fields and writes private; card QR links use the current website origin.
+- Student PDFs are captured from on-page previews via `src/lib/pdf-export.ts` (lazy-loaded); ID cards always export via `exportIdCardA4` (A4, front and back at ID-1 size).
+- QR student pages use an exact-registration read-only RPC rather than anonymous table access; QR links use the current origin.
 - Student passport photos are stored in the `media` bucket under `student-photos/<student_id>/` (set via `set_my_photo` RPC, `students.photo_path`) and served via `/api/public/media/*`, because the QR page is public by the user's choice.
 - Undertaking bodies are `site_pages` rows `parent-undertaking` / `student-undertaking`; the "I, …," opening is fixed in code (`undertakingHtml`) so names are always filled in.
 - Live updates: one app-wide realtime listener (`src/hooks/use-live-updates.ts`) invalidates all queries and the router on changes to published tables; add new user-visible tables to both the publication and its TABLES list.
@@ -62,4 +62,5 @@ use the editor.
 - Sitemap is router-derived (`src/lib/sitemap.ts` + `src/routes/sitemap[.]xml.ts`): every route sets `staticData.sitemap`; `_authenticated` is "exclude-subtree"; published news/programmes are queried with the public key so Google sees only public pages.
 
 - Deleting a student goes through portal-actions `deleteStudent` → `delete_student_record` RPC; freed reg numbers go to `reg_no_pool` and `next_reg_no` reuses the smallest first, so numbers stay gap-free as the school asked.
-- Undertaking openings (`parentPrefix`/`studentPrefix`) are Hausa, matching the saved Hausa bodies.
+- Undertaking openings (`parentPrefix`/`studentPrefix`) are Hausa.
+- Staff ID cards: `staff_cards` has no policies; read via `staff_id_cards()` (scoped by role/department), write via `set_my_staff_profile`, public QR via `staff_qr_details` (no phone).
