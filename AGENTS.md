@@ -58,7 +58,7 @@ use the editor.
 - Undertaking bodies are `site_pages` rows `parent-undertaking` / `student-undertaking`; the "I, …," opening is fixed in code (`undertakingHtml`) so names are always filled in.
 - Live updates: one app-wide realtime listener (`src/hooks/use-live-updates.ts`) invalidates all queries and the router on changes to published tables; add new user-visible tables to both the publication and its TABLES list.
 - Push: notifications rows are the single source; DB triggers create them and an AFTER INSERT statement trigger rings `/api/public/push-dispatch` (URL in `app_config.push_dispatch_url`), which claims `push_status='pending'` rows and sends Web Push with VAPID secrets; `public/push-sw.js` is the messaging worker, not an app-shell cache.
-- Public SEO origin (canonical, og:url, sitemap, robots) is https://www.albanikatsina.uk; the portal API URL stays on the Lovable host.
+- Keep the portal API on the Lovable host independently of public SEO origins, so domain changes do not break privileged operations.
 - Sitemap is router-derived (`src/lib/sitemap.ts` + `src/routes/sitemap[.]xml.ts`): every route sets `staticData.sitemap`; `_authenticated` is "exclude-subtree"; published news/programmes are queried with the public key so Google sees only public pages.
 
 - Deleting a student goes through portal-actions `deleteStudent` → `delete_student_record` RPC; freed reg numbers go to `reg_no_pool` and `next_reg_no` reuses the smallest first, so numbers stay gap-free as the school asked.
